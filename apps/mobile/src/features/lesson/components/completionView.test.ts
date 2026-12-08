@@ -2,7 +2,7 @@ import {
   durationAccessibilityLabel,
   formatDuration,
   resultAnnouncement,
-  streakResultCopy,
+  streakResultHint,
 } from './completionView';
 
 const result = (current: number, streakIncreased: boolean) => ({
@@ -38,16 +38,10 @@ describe('durationAccessibilityLabel', () => {
   });
 });
 
-describe('streakResultCopy', () => {
-  it('has no hint when the streak grew', () => {
-    expect(streakResultCopy(result(8, true))).toEqual({ title: 'Sequência de 8 dias', hint: null });
-  });
-
+describe('streakResultHint', () => {
   it('explains why the streak stayed the same', () => {
-    expect(streakResultCopy(result(1, false))).toEqual({
-      title: 'Sequência de 1 dia',
-      hint: 'A lição de hoje já contou para a sequência.',
-    });
+    expect(streakResultHint(result(8, true))).toBe('Lição de hoje feita. Volte amanhã.');
+    expect(streakResultHint(result(8, false))).toBe('A lição de hoje já contou para a sequência.');
   });
 });
 

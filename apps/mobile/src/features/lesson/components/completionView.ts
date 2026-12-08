@@ -24,11 +24,11 @@ export function durationAccessibilityLabel(ms: number): string {
   return `${plural(minutes, 'minuto', 'minutos')} e ${secondsLabel}`;
 }
 
-export function streakResultCopy({ streak, streakIncreased }: CompleteLessonResponse) {
-  return {
-    title: `Sequência de ${daysLabel(streak.current)}`,
-    hint: streakIncreased ? null : 'A lição de hoje já contou para a sequência.',
-  };
+// A second lesson on the same day keeps the streak as it was.
+export function streakResultHint({ streakIncreased }: CompleteLessonResponse): string {
+  return streakIncreased
+    ? 'Lição de hoje feita. Volte amanhã.'
+    : 'A lição de hoje já contou para a sequência.';
 }
 
 function achievementsAnnouncement(titles: readonly string[]): string | null {

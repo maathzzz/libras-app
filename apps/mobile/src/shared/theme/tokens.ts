@@ -266,8 +266,8 @@ export const sizes = {
   confettiDot: 9,
   confettiStrokeLength: 14,
   confettiStrokeWidth: 5,
-  // One day of the week in the streak card.
-  weekMark: 30,
+  // Check on the corner of the streak medal.
+  medalBadge: 22,
   // Largest frame of a sign shown on its own, so a single picture does not fill the screen.
   signFrameMax: 200,
   // Signs of the exercises that show several at once: a row of pairs, an option of a tall

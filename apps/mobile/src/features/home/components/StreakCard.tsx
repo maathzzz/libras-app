@@ -1,95 +1,55 @@
-import type { StreakStatus, StreakSummary } from '@libras/contracts';
+import type { StreakSummary } from '@libras/contracts';
 import { StyleSheet, View } from 'react-native';
 
-import { spacing, type ColorToken } from '@/shared/theme';
-import { AppText, Card, Icon, Medal, ProgressBar, type CardTone } from '@/shared/ui';
+import { StreakCount, StreakRecord, StreakRoad } from '@/features/streak';
+import { spacing } from '@/shared/theme';
+import { AppText, Card } from '@/shared/ui';
 
-import { daysLabel, streakCopy } from './homeView';
+import { streakAccessibilityLabel, streakCopy } from './homeView';
 
 type StreakCardProps = {
   streak: StreakSummary;
 };
 
-type StreakLook = {
-  tone: CardTone;
-  lit: boolean;
-  emphasis: ColorToken;
-};
+// Card's own padding, which the road crosses to reach the card's sides.
+const cardPadding = spacing.xl;
 
-// Green when today's lesson is done, yellow (the streak's color) while the streak waits for
-// today's lesson and neutral once it is lost, with the flame put out.
-const looks: Record<StreakStatus, StreakLook> = {
-  done_today: { tone: 'success', lit: true, emphasis: 'success' },
-  at_risk: { tone: 'default', lit: true, emphasis: 'warning' },
-  broken: { tone: 'default', lit: false, emphasis: 'textMuted' },
-};
-
+// The streak as a road of days: it reaches today once the lesson is done, stops at yesterday
+// while it is still to do, and starts from today without a streak.
 export function StreakCard({ streak }: StreakCardProps) {
-  const look = looks[streak.status];
   const copy = streakCopy(streak);
 
   return (
-    <Card tone={look.tone}>
-      <View style={styles.header}>
-        <Medal icon="streak" tone={look.lit ? 'warning' : 'locked'} size="md" />
-        <View style={styles.summary}>
-          <View
-            accessible
-            accessibilityLabel={`Sequência de ${daysLabel(streak.current)}`}
-            style={styles.value}
-          >
-            <AppText variant="headingStrong" color={look.emphasis}>
-              {streak.current}
-            </AppText>
-            <AppText variant="caption">
-              {streak.current === 1 ? 'dia seguido' : 'dias seguidos'}
-            </AppText>
-          </View>
-          <AppText variant="bodyStrong" color={look.emphasis}>
-            {copy.title}
-          </AppText>
+    <Card>
+      <View accessible accessibilityLabel={streakAccessibilityLabel(streak)}>
+        <View style={styles.header}>
+          {copy.title === null ? (
+            <StreakCount days={streak.current} size="lg" />
+          ) : (
+            <AppText variant="cardTitle">{copy.title}</AppText>
+          )}
+          <StreakRecord streak={streak} />
         </View>
-        <View
-          accessible
-          accessibilityLabel={`Recorde: ${daysLabel(streak.longest)}`}
-          style={styles.record}
-        >
-          <Icon name="trophy" size="sm" color="warning" />
-          <AppText variant="statLabel" color="textMuted">
-            Recorde
-          </AppText>
-          <AppText variant="label" color="textMuted">
-            {daysLabel(streak.longest)}
-          </AppText>
+        <AppText variant="body">{copy.hint}</AppText>
+        <View style={styles.road}>
+          <StreakRoad streak={streak} gutter={cardPadding} />
         </View>
       </View>
-      <ProgressBar
-        value={streak.status === 'done_today' ? 1 : 0}
-        tone="success"
-        accessibilityLabel="Lição de hoje"
-      />
-      <AppText variant="caption">{copy.hint}</AppText>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  // Wraps on a narrow screen or with large system text.
   header: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: spacing.lg,
-    paddingBottom: spacing['2xs'],
+    justifyContent: 'space-between',
+    columnGap: spacing.md,
   },
-  summary: {
-    flex: 1,
-  },
-  value: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: spacing.xs,
-  },
-  record: {
-    alignItems: 'center',
-    gap: spacing['3xs'],
+  road: {
+    marginTop: spacing.md,
+    marginHorizontal: -cardPadding,
   },
 });

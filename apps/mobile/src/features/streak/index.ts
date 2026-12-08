@@ -1,2 +1,4 @@
 export { StreakBadge } from './components/StreakBadge';
-export { WeekStreak } from './components/WeekStreak';
+export { StreakCount } from './components/StreakCount';
+export { StreakRecord } from './components/StreakRecord';
+export { StreakRoad } from './components/StreakRoad';

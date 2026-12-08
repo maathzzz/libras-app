@@ -11,6 +11,7 @@ import {
   lessonsLabel,
   nextLessonCopy,
   percentLabel,
+  streakAccessibilityLabel,
   streakCopy,
   trailLessonCounts,
   unitKicker,
@@ -78,14 +79,23 @@ describe('homeView', () => {
   });
 
   it('gives each streak status its own message', () => {
-    const titles = [
-      streakCopy({ current: 8, longest: 12, status: 'done_today' }).title,
-      streakCopy({ current: 7, longest: 12, status: 'at_risk' }).title,
-      streakCopy({ current: 0, longest: 12, status: 'broken' }).title,
-      streakCopy({ current: 0, longest: 0, status: 'broken' }).title,
+    const hints = [
+      streakCopy({ current: 8, longest: 12, status: 'done_today' }).hint,
+      streakCopy({ current: 7, longest: 12, status: 'at_risk' }).hint,
+      streakCopy({ current: 0, longest: 12, status: 'broken' }).hint,
+      streakCopy({ current: 0, longest: 0, status: 'broken' }).hint,
     ];
 
-    expect(new Set(titles).size).toBe(titles.length);
+    expect(new Set(hints).size).toBe(hints.length);
+  });
+
+  it('describes the streak for screen readers, with the record only once there is one', () => {
+    expect(streakAccessibilityLabel({ current: 1, longest: 12, status: 'at_risk' })).toBe(
+      'Sequência de 1 dia. Recorde: 12 dias. Faça uma lição hoje para não perder.',
+    );
+    expect(streakAccessibilityLabel({ current: 0, longest: 0, status: 'broken' })).toBe(
+      'Comece sua sequência. Uma lição por dia mantém a chama acesa.',
+    );
   });
 
   it('describes each lesson for screen readers with its number in the module', () => {

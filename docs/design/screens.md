@@ -25,7 +25,7 @@ Componentes marcados com ✅ já existem em `apps/mobile/src/shared/ui`. Os dema
 | `SegmentedControl`   | Botões lado a lado (velocidade do vídeo)                                 | — fora do MVP |
 | `SettingsGroup`      | Card com linhas separadas por divisor                                    | ✅ `features/settings` |
 | `TrailNode`          | Nó circular 64pt (feito, atual, bloqueado) sobre um caminho              | — |
-| `WeekStreak`         | 7 marcas da semana                                                       | ✅ `features/streak` |
+| `StreakRoad`         | Estrada dos últimos 5 dias, hoje e amanhã (substitui o `WeekStreak` do design) | ✅ `features/streak` |
 | `TextField`          | Busca r14 sobre `surfaceSubtle`                                          | ✅ (formulários; a busca do alfabeto ainda usa o próprio input) |
 
 ## Telas
@@ -60,6 +60,8 @@ Tela principal: stats, próxima lição, meta do dia e trilha de módulos. Mostr
 **Variantes do protótipo:**
 * layout "Foco" (card de destaque) ou "Painel" (3 `StatTile`: sequência, precisão, sinais);
 * trilha em "Caminho" (nós sobre curva), "Coluna" (lista de `OptionRow`) ou "Módulos" (grade 2×N).
+
+No app: o `StreakCard` mostra a sequência como uma estrada. Ela chega até hoje quando a lição foi feita, para em ontem (com hoje tracejado em amarelo) quando ainda falta, e só sai de hoje, em cinza, sem sequência. Uma sequência maior que os dias mostrados entra pela borda do card.
 
 ### 5. Trilhas, novo usuário
 Mesma tela com estado zerado: XP 0, streak 0, primeiro módulo atual e os demais bloqueados. Card de destaque "COMECE POR AQUI".
@@ -100,7 +102,7 @@ Resumo da lição com XP ganho e streak.
 * variante "Resumo": `Card` com linhas de pontuação e total;
 * card de conquista (warning), `Card` com `WeekStreak`, `Button` primário ("VOLTAR À TRILHA") e secundário ("REVISAR OS SINAIS").
 
-No app: variante "Explosão". O tile PRECISÃO mostra os acertos ("5/6"). XP e streak vêm do BFF; enquanto a lição é enviada, aparecem só acertos e tempo. Sem rede, a lição vai para a fila offline e a tela avisa que ela será enviada depois.
+No app: variante "Explosão". O tile PRECISÃO mostra os acertos ("5/6"). XP e streak vêm do BFF; enquanto a lição é enviada, aparecem só acertos e tempo. Sem rede, a lição vai para a fila offline e a tela avisa que ela será enviada depois. A sequência aparece em uma linha (`StreakResultCard`: chama com check, dias, recorde e uma frase), sem os dias da semana.
 
 ### 11. Alfabeto manual
 Consulta de datilologia e números. Mostra a barra de abas.

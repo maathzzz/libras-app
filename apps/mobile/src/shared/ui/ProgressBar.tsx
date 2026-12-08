@@ -8,20 +8,13 @@ type ProgressBarProps = {
   /** Between 0 and 1. */
   value: number;
   size?: 'sm' | 'md';
-  /** `accent` is how far the learner is; `success` is something done. */
-  tone?: 'accent' | 'success';
   accessibilityLabel?: string;
 };
 
 const heights = { sm: sizes.progressSm, md: sizes.progressMd } as const;
 const radii = { sm: radius.xs, md: radius.sm } as const;
 
-export function ProgressBar({
-  value,
-  size = 'md',
-  tone = 'accent',
-  accessibilityLabel,
-}: ProgressBarProps) {
+export function ProgressBar({ value, size = 'md', accessibilityLabel }: ProgressBarProps) {
   const clamped = Math.min(1, Math.max(0, value));
   const progress = useSharedValue(clamped);
 
@@ -39,7 +32,7 @@ export function ProgressBar({
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
       style={[styles.track, shape]}
     >
-      <Animated.View style={[shape, { backgroundColor: colors[tone] }, fillStyle]} />
+      <Animated.View style={[shape, styles.fill, fillStyle]} />
     </View>
   );
 }
@@ -49,5 +42,8 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     overflow: 'hidden',
     backgroundColor: colors.track,
+  },
+  fill: {
+    backgroundColor: colors.accent,
   },
 });

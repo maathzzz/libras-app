@@ -1,53 +1,84 @@
 import type { CompleteLessonResponse } from '@libras/contracts';
 import { StyleSheet, View } from 'react-native';
 
-import { WeekStreak } from '@/features/streak';
-import { spacing } from '@/shared/theme';
-import { AppText, Card, Medal, Pill } from '@/shared/ui';
+import { StreakCount, StreakRecord } from '@/features/streak';
+import { borderWidth, colors, radius, sizes, spacing } from '@/shared/theme';
+import { AppText, Card, Icon, Medal } from '@/shared/ui';
 
-import { streakResultCopy } from './completionView';
+import { daysLabel, streakResultHint } from './completionView';
 
 type StreakResultCardProps = {
   result: CompleteLessonResponse;
 };
 
-// Orange, with "+1 hoje", only when this lesson grew the streak; a second lesson on the
-// same day keeps it as it was.
+// The streak in one line; the home shows its days. A finished lesson always counts for today,
+// so the flame is always lit and checked.
 export function StreakResultCard({ result }: StreakResultCardProps) {
-  const copy = streakResultCopy(result);
+  const { streak } = result;
+  const hint = streakResultHint(result);
 
   return (
     <Card>
-      <View style={styles.header}>
-        <Medal icon="streak" tone="warning" size="md" />
-        <View style={styles.text}>
-          <AppText variant="subtitle" color={result.streakIncreased ? 'warning' : 'text'}>
-            {copy.title}
-          </AppText>
-          {copy.hint && <AppText variant="caption">{copy.hint}</AppText>}
+      <View
+        accessible
+        accessibilityLabel={`Sequência de ${daysLabel(streak.current)}. Recorde: ${daysLabel(streak.longest)}. ${hint}`}
+        style={styles.row}
+      >
+        <View>
+          <Medal icon="streak" tone="warning" size="md" />
+          <View style={styles.badge}>
+            <Icon name="check" size="sm" color="onBright" />
+          </View>
         </View>
-        {result.streakIncreased && (
-          <Pill label="+1 hoje" icon="streak" tone="warning" accessibilityLabel="Mais 1 dia hoje" />
-        )}
-      </View>
-      <View style={styles.week}>
-        <WeekStreak days={result.streak.current} />
+        <View style={styles.text}>
+          <View style={styles.header}>
+            <StreakCount days={streak.current} />
+            <StreakRecord streak={streak} />
+          </View>
+          <AppText variant="caption" color="textBody">
+            {hint}
+          </AppText>
+        </View>
       </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.lg,
+    gap: spacing.xl,
   },
   text: {
     flex: 1,
-    gap: spacing['3xs'],
   },
-  week: {
-    paddingTop: spacing.xs,
+  // Wraps on a narrow screen or with large system text.
+  header: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: spacing.md,
+  },
+  badge: {
+    position: 'absolute',
+    right: -spacing.xs,
+    bottom: -spacing.xs,
+    width: sizes.medalBadge,
+    height: sizes.medalBadge,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.success,
+    boxShadow: [
+      {
+        offsetX: 0,
+        offsetY: 0,
+        blurRadius: 0,
+        spreadDistance: borderWidth.thick,
+        color: colors.surface,
+      },
+    ],
   },
 });

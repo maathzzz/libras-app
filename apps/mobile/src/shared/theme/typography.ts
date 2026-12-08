@@ -31,6 +31,13 @@ export const textStyles = {
     letterSpacing: em(fontSize['2xl'], -0.02),
     lineHeight: fontSize['2xl'] * lineHeight.snug,
   }),
+  // Title of a card, such as the streak's when there are no days to count.
+  cardTitle: style('bold', fontSize.xl, { lineHeight: fontSize['5xl'] * lineHeight.tight }),
+  // Days of the streak on the home.
+  streakCount: style('extrabold', fontSize['5xl'], {
+    letterSpacing: em(fontSize['5xl'], -0.03),
+    lineHeight: fontSize['5xl'] * lineHeight.tight,
+  }),
   subtitle: style('bold', fontSize.lg, { lineHeight: fontSize.lg * lineHeight.snug }),
   body: style('regular', fontSize.base, {
     color: colors.textBody,

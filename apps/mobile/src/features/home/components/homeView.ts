@@ -95,20 +95,20 @@ export function nextLessonCopy({ unit, lesson, number }: NextLesson, isFirstLess
   };
 }
 
+// `title` takes the place of the day count when there is no streak to count.
 export function streakCopy({ status, longest }: StreakSummary) {
-  if (status === 'done_today') {
-    return { title: 'Sequência garantida hoje', hint: 'Volte amanhã para continuar.' };
-  }
-  if (status === 'at_risk') {
-    return {
-      title: 'Sua sequência está em risco',
-      hint: 'Conclua uma lição hoje para não perder.',
-    };
-  }
+  if (status === 'done_today') return { title: null, hint: 'Lição de hoje feita. Volte amanhã.' };
+  if (status === 'at_risk') return { title: null, hint: 'Faça uma lição hoje para não perder.' };
   if (longest === 0) {
-    return { title: 'Comece sua sequência', hint: 'Conclua uma lição hoje para começar.' };
+    return { title: 'Comece sua sequência', hint: 'Uma lição por dia mantém a chama acesa.' };
   }
-  return { title: 'Sua sequência zerou', hint: 'Conclua uma lição hoje para começar de novo.' };
+  return { title: 'Sua sequência zerou', hint: 'Uma lição hoje começa outra.' };
+}
+
+export function streakAccessibilityLabel(streak: StreakSummary): string {
+  const { title, hint } = streakCopy(streak);
+  const record = streak.longest > 0 ? ` Recorde: ${daysLabel(streak.longest)}.` : '';
+  return `${title ?? `Sequência de ${daysLabel(streak.current)}`}.${record} ${hint}`;
 }
 
 const lessonStatusWords = {

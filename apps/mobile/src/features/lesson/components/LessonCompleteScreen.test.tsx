@@ -49,15 +49,15 @@ describe('LessonCompleteScreen', () => {
     expect(screen.getByText('+50')).toBeOnTheScreen();
     expect(screen.getByText('5/6')).toBeOnTheScreen();
     expect(screen.getByText('2:14')).toBeOnTheScreen();
-    expect(screen.getByText('Sequência de 8 dias')).toBeOnTheScreen();
-    expect(screen.getByText('+1 hoje')).toBeOnTheScreen();
+    expect(screen.getByText('dias seguidos')).toBeOnTheScreen();
+    expect(screen.getByText('Lição de hoje feita. Volte amanhã.')).toBeOnTheScreen();
     expect(haptics.correct).toHaveBeenCalledTimes(1);
   });
 
   it('does not highlight a streak that stayed the same', async () => {
     await renderWith({ status: 'completed', summary, result: result(false) });
 
-    expect(screen.queryByText('+1 hoje')).toBeNull();
+    expect(screen.queryByText('Lição de hoje feita. Volte amanhã.')).toBeNull();
     expect(screen.getByText('A lição de hoje já contou para a sequência.')).toBeOnTheScreen();
     expect(haptics.correct).not.toHaveBeenCalled();
   });
@@ -94,7 +94,7 @@ describe('LessonCompleteScreen', () => {
 
     expect(screen.getByText('Salvando sua lição…')).toBeOnTheScreen();
     expect(screen.getByText('5/6')).toBeOnTheScreen();
-    expect(screen.queryByText('Sequência de 8 dias')).toBeNull();
+    expect(screen.queryByText('dias seguidos')).toBeNull();
   });
 
   it('tells the learner a lesson that could not be sent will be sent later', async () => {
