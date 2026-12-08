@@ -6,7 +6,7 @@ import { AppText } from '@/shared/ui';
 
 type SettingsRowProps = {
   title: string;
-  description?: string;
+  description?: string | undefined;
   /** Control shown at the right of the title, like a switch. */
   trailing?: ReactNode;
   /** Control shown under the title, like a row of options. */

@@ -84,7 +84,7 @@ export function SettingsScreen() {
             name={profile.name}
             totalXp={totalXp}
             streakDays={streakDays}
-            onEdit={() => router.back()}
+            onEdit={() => router.push('/edit-profile')}
           />
         )}
 
