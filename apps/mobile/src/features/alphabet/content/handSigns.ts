@@ -207,17 +207,44 @@ function handSignImages(id: string, alt: string): HandSign['images'] {
   ];
 }
 
-// Provisional: the same text for every letter until a Libras specialist writes each one.
-const letterDescription = 'Mão na altura do ombro, palma voltada para quem conversa com você.';
+// How to make each letter, read under its picture. Same text as the letter's sign in the CMS,
+// which the study "Alfabeto manual" shows. Pending review by a Libras specialist.
+const letterDescriptions = {
+  A: 'Com a mão direita à frente do ombro, feche os dedos e deixe o polegar esticado para cima, encostado na lateral do indicador. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  B: 'Com a mão direita à frente do ombro, estique os quatro dedos para cima, juntos, e dobre o polegar sobre a palma. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  C: 'Com a mão direita à frente do ombro, curve os dedos juntos e o polegar, deixando um espaço entre eles, como a letra C. A palma fica de lado, voltada para o centro do corpo. O sinal fica parado.',
+  D: 'Com a mão direita à frente do ombro, estique o indicador para cima e curve o médio, o anelar e o mínimo até as pontas encostarem no polegar. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  E: 'Com a mão direita à frente do ombro, dobre os quatro dedos, juntos, até as pontas encostarem no polegar, que fica dobrado sobre a palma. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  F: 'Com a mão direita à frente do ombro, estique o médio, o anelar e o mínimo para cima, afastados. Dobre o indicador para a frente, deitado por cima do polegar. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  G: 'Com a mão direita à frente do ombro, estique o indicador e o polegar para cima, lado a lado, e feche os outros dedos. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  H: 'Com a mão direita à frente do ombro, estique o indicador e o médio para cima, afastados, e prenda o anelar e o mínimo com o polegar. Mantendo os dedos para cima, gire o pulso para virar a mão, como mostram as setas.',
+  I: 'Com a mão direita à frente do ombro, estique o mínimo para cima e feche os outros dedos, com o polegar por cima deles. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  J: 'Com a mão direita à frente do ombro, faça a letra I: só o mínimo esticado, os outros dedos fechados. Depois, desenhe um J no ar com o mínimo: desça a mão e termine com uma curva para cima.',
+  K: 'Com a mão direita à frente do ombro, estique o indicador e o médio para cima, afastados, com a ponta do polegar encostada entre os dois, na base do médio. O anelar e o mínimo ficam dobrados. A palma fica voltada para quem conversa com você. Mova a mão para cima.',
+  L: 'Com a mão direita à frente do ombro, estique o indicador para cima e o polegar para o lado, formando um L, e feche os outros dedos. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  M: 'Com a mão direita à frente do ombro, vire os dedos para baixo, com o dorso da mão voltado para quem conversa com você. Estique o indicador, o médio e o anelar para baixo e dobre o mínimo e o polegar. O sinal fica parado.',
+  N: 'Com a mão direita à frente do ombro, vire os dedos para baixo, com o dorso da mão voltado para quem conversa com você. Estique o indicador e o médio para baixo e dobre o anelar, o mínimo e o polegar. O sinal fica parado.',
+  O: 'Com a mão direita à frente do ombro, curve os quatro dedos até as pontas tocarem a ponta do polegar, formando um círculo. A palma fica de lado, voltada para o centro do corpo. É a mesma configuração do número 0. O sinal fica parado.',
+  P: 'Com a mão direita à frente do ombro, deite a mão: o indicador fica esticado para a frente e o médio, esticado para baixo, com a ponta do polegar encostada no meio dele. O anelar e o mínimo ficam dobrados. O sinal fica parado.',
+  Q: 'Com a mão direita à frente do ombro, vire a mão para baixo, com o dorso voltado para quem conversa com você. Estique o indicador para baixo e feche os outros dedos. O sinal fica parado.',
+  R: 'Com a mão direita à frente do ombro, estique o indicador e o médio para cima e cruze um sobre o outro. Feche os outros dedos, com o polegar por cima deles. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  S: 'Com a mão direita à frente do ombro, feche a mão, com o polegar dobrado à frente, por cima dos dedos. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  T: 'Com a mão direita à frente do ombro, estique o médio, o anelar e o mínimo para cima, afastados, e dobre o indicador até a ponta dele tocar a ponta do polegar. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  U: 'Com a mão direita à frente do ombro, estique o indicador e o médio para cima, juntos, e feche os outros dedos, com o polegar por cima deles. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  V: 'Com a mão direita à frente do ombro, estique o indicador e o médio para cima, afastados, em V, e feche os outros dedos, com o polegar por cima deles. A palma fica voltada para quem conversa com você. O sinal fica parado.',
+  W: 'Com a mão direita à frente do ombro, estique o indicador, o médio e o anelar para cima, afastados, e prenda o mínimo com o polegar. A palma fica voltada para quem conversa com você.',
+  X: 'Com a mão direita à frente do ombro, dobre o indicador como um gancho e feche os outros dedos, com o polegar por cima deles. A mão fica deitada, com o gancho apontando para a frente. Mova a mão um pouco para o lado, como mostra a seta.',
+  Y: 'Com a mão direita à frente do ombro, estique o polegar e o mínimo, um para cada lado, e feche os outros dedos. A palma fica voltada para quem conversa com você.',
+  Z: 'Com a mão direita à frente do ombro, estique o indicador para cima e feche os outros dedos, com o polegar por cima deles. Com a ponta do indicador, desenhe um Z no ar.',
+} as const;
 
-export const letters: readonly HandSign[] = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-  .split('')
-  .map((letter) =>
+export const letters: readonly HandSign[] = Object.entries(letterDescriptions).map(
+  ([letter, description]) =>
     handSign(
-      { id: `letter-${letter}`, kind: 'letter', label: letter, description: letterDescription },
+      { id: `letter-${letter}`, kind: 'letter', label: letter, description },
       `Configuração de mão da letra ${letter}`,
     ),
-  );
+);
 
 const numberDescriptions = [
   'Com a mão direita, curve os quatro dedos até as pontas tocarem a ponta do polegar, formando um círculo. A palma fica de lado, voltada para o centro do corpo. É a mesma configuração da letra O. O sinal fica parado, sem movimento.',

@@ -25,6 +25,12 @@ describe('handSigns', () => {
     }
   });
 
+  it('lists A to Z, each letter with its own description', () => {
+    expect(letters.map((letter) => letter.label).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+    expect(new Set(letters.map((letter) => letter.description)).size).toBe(26);
+    for (const letter of letters) expect(letter.description.length).toBeLessThanOrEqual(500);
+  });
+
   it('uses the first part of a sign in parts as its thumbnail', () => {
     expect(findHandSign('number-10')?.thumbnail.alt).toBe(
       'Configuração de mão do número 10, parte 1 de 2',
