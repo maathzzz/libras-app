@@ -163,6 +163,59 @@ export const trailColors = {
   flowers: ['#A8743A', '#8FA9B3', '#2F9496', '#A08C4E'],
 } as const;
 
+// The animals a learner can pick as an avatar (features/profile/components/AvatarArt). They are
+// pictures, so their colors have no job in the interface and are used nowhere else.
+export const avatarColors = {
+  capybara: {
+    background: '#2F6E74',
+    furDark: '#8A5A37',
+    line: '#4A2E20',
+    fur: '#B57F50',
+    furLight: '#CB9868',
+    eye: '#2B1B14',
+    shine: '#FFF1DF',
+  },
+  jaguar: {
+    background: '#35506B',
+    furDark: '#C98532',
+    line: '#2B1B14',
+    ear: '#F0C58C',
+    fur: '#E9A548',
+    muzzle: '#FFF1DA',
+    nose: '#B5566A',
+  },
+  toucan: {
+    background: '#6A5591',
+    feather: '#1A1D26',
+    throat: '#FFF6E6',
+    beak: '#F58A2C',
+    beakLight: '#FFB25C',
+    beakLine: '#B9571A',
+    eyeRing: '#5FB4E5',
+  },
+  manedWolf: {
+    background: '#7C9488',
+    line: '#2B1B1A',
+    furDark: '#C4562A',
+    throat: '#FFF1DF',
+    ear: '#FFE3C6',
+    fur: '#DE7038',
+    muzzle: '#6B4038',
+  },
+  riverDolphin: {
+    background: '#1F5F86',
+    drop: '#8CC8EC',
+    skin: '#F09AAE',
+    belly: '#FFD3D8',
+    mouth: '#A84E68',
+    fin: '#D5748D',
+    skinLight: '#FFC0CB',
+    eye: '#3A1C2A',
+    shine: '#FFF1DF',
+    water: '#3C83AD',
+  },
+} as const;
+
 export const fontFamily = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
@@ -290,12 +343,16 @@ export const sizes = {
   verdictRoom: 140,
   // A letter or number opened from the alphabet grid.
   handSignFrame: 140,
-  // Initials of the learner on the settings profile card.
+  // Picture of the learner on the settings profile card.
   avatar: 46,
   // Picture of the learner on the profile screen and the countryside band behind it.
   profileAvatar: 104,
   profileAvatarRing: 4,
   profileBanner: 104,
+  // An avatar in the sheet where the learner picks one, the check on the chosen one and the
+  // pencil on the profile's.
+  avatarOption: 76,
+  avatarBadge: 28,
   switchWidth: 46,
   switchHeight: 27,
   switchThumb: 21,

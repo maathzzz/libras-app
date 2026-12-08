@@ -71,7 +71,11 @@ export default function RootLayout() {
             <Stack.Screen name="change-password" />
             <Stack.Screen name="change-password-code" />
             <Stack.Screen name="change-password-new" />
-            {/* On the root stack so the sheet covers the tab bar and reaches the screen edge. */}
+            {/* On the root stack so the sheets cover the tab bar and reach the screen edge. */}
+            <Stack.Screen
+              name="choose-avatar"
+              options={{ presentation: 'transparentModal', animation: 'fade' }}
+            />
             <Stack.Screen
               name="hand-sign/[signId]"
               options={{ presentation: 'transparentModal', animation: 'fade' }}

@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
 import { daysLabel, formatXp } from '@/features/home';
-import { colors, radius, sizes, spacing } from '@/shared/theme';
+import { Avatar, useAvatar } from '@/features/profile';
+import { sizes, spacing } from '@/shared/theme';
 import { AppText, Card } from '@/shared/ui';
 
 import { PillButton } from './PillButton';
@@ -13,31 +14,21 @@ type ProfileCardProps = {
   onEdit: () => void;
 };
 
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  const first = words[0]?.[0] ?? '';
-  const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? '') : '';
-  return (first + last).toUpperCase();
-}
-
 function statsLine(totalXp: number | null, streakDays: number | null): string | null {
   if (totalXp === null || streakDays === null) return null;
   return `${formatXp(totalXp)} XP · sequência de ${daysLabel(streakDays)}`;
 }
 
-// The design paints the avatar with an accent → teal gradient; it stays solid like the
-// next lesson card until gradients are decided (docs/design/tokens.md).
+// Shows the avatar picked on the profile tab, or its silhouette, in place of the design's
+// initials.
 export function ProfileCard({ name, totalXp, streakDays, onEdit }: ProfileCardProps) {
+  const avatar = useAvatar();
   const stats = statsLine(totalXp, streakDays);
 
   return (
     <Card>
       <View style={styles.row}>
-        <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no">
-          <AppText variant="subtitle" color="onColor">
-            {initials(name)}
-          </AppText>
-        </View>
+        <Avatar id={avatar.id} size={sizes.avatar} />
         <View style={styles.text}>
           <AppText variant="subtitle">{name}</AppText>
           {stats && <AppText variant="caption">{stats}</AppText>}
@@ -53,14 +44,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,
-  },
-  avatar: {
-    width: sizes.avatar,
-    height: sizes.avatar,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.accentDark,
   },
   text: {
     flex: 1,

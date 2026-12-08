@@ -18,6 +18,7 @@ import { colors, spacing } from '@/shared/theme';
 import { AppText, Card, GameHeader, IconButton, MapLabel, Pill } from '@/shared/ui';
 
 import { startLevelLabels } from '../content/startLevels';
+import { useAvatar } from '../store/avatar';
 import { useProfileStore } from '../store/profileStore';
 import { IdentityCard } from './IdentityCard';
 import { ProfileStat } from './ProfileStat';
@@ -94,6 +95,7 @@ function TrailProgress({ home }: { home: HomeResponse }) {
 
 export function ProfileScreen() {
   const profile = useProfileStore((state) => state.profile);
+  const avatar = useAvatar();
   const home = useHome();
   const homeMissing = home === null;
   const load = useProfileStore((state) => state.load);
@@ -125,7 +127,12 @@ export function ProfileScreen() {
       </GameHeader>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {profile && (
-          <IdentityCard name={profile.name} level={startLevelLabels[profile.startLevel]} />
+          <IdentityCard
+            name={profile.name}
+            level={startLevelLabels[profile.startLevel]}
+            avatar={avatar}
+            onAvatarPress={() => router.push('/choose-avatar')}
+          />
         )}
 
         <View style={styles.section}>

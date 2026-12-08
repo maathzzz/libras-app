@@ -82,6 +82,12 @@ src/
 * **Senha** (`change-password` → `change-password-code` → `change-password-new`, em `features/auth`): o mesmo fluxo de "Esqueci minha senha", com o código enviado ao e-mail da conta. O código abre uma nova sessão da mesma conta, então o aluno continua dentro. Ao contrário do fluxo sem sessão, sair no meio (`cancelPasswordChange`) não encerra a sessão.
 * **E-mail** (`change-email` → `change-email-code`): `updateUser({ email })` manda um código ao novo endereço e, com "Secure email change" ligado no Supabase, outro ao atual. O app pede primeiro o código do novo e só pede o do atual se o Supabase responder que ainda falta (`verifyOtp` sem usuário nem sessão: `waitingOtherCode`). Assim o fluxo funciona com a opção ligada ou desligada. O e-mail da conta vem da sessão (`accountEmail` no `authStore`, carregado por `loadAccountEmail`).
 
+## Avatar
+
+* Tocar no avatar da aba Perfil abre `choose-avatar` (`AvatarSheet`, em `features/profile`): a silhueta padrão e cinco animais brasileiros. Um toque já salva. O card de perfil em Ajustes mostra o mesmo avatar.
+* É uma preferência do aparelho, no MMKV (`profile.avatar`): o BFF não a conhece. Continua salva ao sair da conta e é apagada quando a conta é excluída.
+* Os desenhos são SVG em `AvatarArt.tsx`, com as cores em `avatarColors` (`shared/theme`). Não desenhe mãos neles: poderiam ser lidas como um sinal. Para adicionar um avatar: incluir o id e o nome em `content/avatars.ts` e o desenho em `AvatarArt.tsx`; o typecheck aponta o desenho que falta.
+
 ## Lembrete de streak
 
 * Notificação **local** (`expo-notifications`), sem push e sem BFF: a preferência (ligado, horário) fica no MMKV do aparelho. Tudo fica em `features/reminder/`.

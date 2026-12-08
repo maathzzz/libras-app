@@ -1,6 +1,7 @@
 import type { ProfileResponse } from '@libras/contracts';
 
 import { signOut } from '@/features/auth';
+import { storage } from '@/shared/lib/storage';
 
 import { deleteAccount, getProfile, updateProfile } from '../api/profileApi';
 import { useProfileStore } from './profileStore';
@@ -73,6 +74,15 @@ describe('useProfileStore', () => {
 
     expect(signOut).toHaveBeenCalledTimes(1);
     expect(useProfileStore.getState().deleting).toBe(false);
+  });
+
+  it('forgets the avatar of a deleted account', async () => {
+    storage.set('profile.avatar', 'capybara');
+    deleteAccountMock.mockResolvedValue();
+
+    await useProfileStore.getState().deleteAccount();
+
+    expect(storage.getString('profile.avatar')).toBeUndefined();
   });
 
   it('keeps the session when the account could not be deleted', async () => {

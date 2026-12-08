@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { signOut } from '@/features/auth';
 
 import { deleteAccount, getProfile, updateProfile } from '../api/profileApi';
+import { clearAvatar } from './avatar';
 
 type ProfileState = {
   profile: ProfileResponse | null;
@@ -51,6 +52,7 @@ export const useProfileStore = create<ProfileState>()((set, get) => ({
       set({ deleting: false });
       return false;
     }
+    clearAvatar();
     // The account is gone, so is the session that pointed to it. The session guard takes the
     // learner back to the welcome screen.
     await signOut();

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View, type BoxShadowValue } from 'react-native';
+import { Pressable, StyleSheet, View, type BoxShadowValue } from 'react-native';
 import Svg from 'react-native-svg';
 
 import {
@@ -14,9 +14,14 @@ import {
 } from '@/shared/theme';
 import { AppText, Flower, Hill, Icon, Pill, SkyGradient, Stars, Tree } from '@/shared/ui';
 
+import type { findAvatar } from '../content/avatars';
+import { Avatar } from './Avatar';
+
 type IdentityCardProps = {
   name: string;
   level: string;
+  avatar: ReturnType<typeof findAvatar>;
+  onAvatarPress: () => void;
 };
 
 // A ring in the card's color that separates the avatar from the band, then a thin outer line.
@@ -37,20 +42,28 @@ const avatarRings: BoxShadowValue[] = [
   },
 ];
 
-// The app has no profile picture yet, so the avatar is the design's placeholder silhouette,
-// standing on a strip of the module map's countryside.
-export function IdentityCard({ name, level }: IdentityCardProps) {
+// The avatar stands on a strip of the module map's countryside. The pencil, in the color of
+// what to touch, shows that it can be changed.
+export function IdentityCard({ name, level, avatar, onAvatarPress }: IdentityCardProps) {
   return (
     <View style={[styles.card, raised(colors.edge, depth.md)]}>
       <Banner />
       <View style={styles.body}>
-        <View
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Trocar avatar. Atual: ${avatar.name}`}
+          onPress={onAvatarPress}
           style={[styles.avatar, { boxShadow: avatarRings }]}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
         >
-          <Icon name="person" size="xl" color="locked" />
-        </View>
+          {({ pressed }) => (
+            <>
+              <Avatar id={avatar.id} size={sizes.profileAvatar} />
+              <View style={[styles.pencil, pressed && styles.pencilPressed]}>
+                <Icon name="edit" size="md" color="onBright" />
+              </View>
+            </>
+          )}
+        </Pressable>
         <AppText variant="headingStrong" align="center" accessibilityRole="header">
           {name}
         </AppText>
@@ -125,11 +138,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatar: {
-    width: sizes.profileAvatar,
-    height: sizes.profileAvatar,
+    borderRadius: radius.pill,
+  },
+  pencil: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: sizes.avatarBadge,
+    height: sizes.avatarBadge,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.lockedSurface,
+    backgroundColor: colors.action,
+    boxShadow: [
+      {
+        offsetX: 0,
+        offsetY: 0,
+        blurRadius: 0,
+        spreadDistance: borderWidth.thick,
+        color: colors.surface,
+      },
+    ],
+  },
+  pencilPressed: {
+    backgroundColor: colors.actionDark,
   },
 });

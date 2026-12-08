@@ -28,6 +28,7 @@ const icons = {
   back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },
   trophy: { ios: 'trophy.fill', android: 'emoji_events', web: 'emoji_events' },
   star: { ios: 'star.fill', android: 'star', web: 'star' },
+  edit: { ios: 'pencil', android: 'edit', web: 'edit' },
   review: { ios: 'arrow.counterclockwise', android: 'replay', web: 'replay' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
