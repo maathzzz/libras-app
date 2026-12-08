@@ -118,8 +118,9 @@ Na home, os módulos ficam numa estrada vertical (`ModuleRoad` → `ModuleStatio
 
 O público inclui pessoas surdas:
 
-* Nenhuma interação depende de áudio. Todo feedback é visual e háptico (`expo-haptics`).
-* O som só complementa esse feedback: `shared/lib/sounds.ts` (`expo-audio`) toca `assets/audio/` ao começar a lição (montagem do `LessonPlayer`) e ao acertar ou errar um exercício (junto com o háptico). A preferência fica no MMKV do aparelho (`sound.enabled`, ligado por padrão) e é alterada em Ajustes ("Som nos exercícios"). Os sons respeitam o modo silencioso e não pausam a música de outros apps. O plugin do `expo-audio` fica sem microfone e sem reprodução em segundo plano.
+* Nenhuma interação depende de áudio. Todo feedback é visual, e o háptico (`expo-haptics`, `shared/lib/haptics.ts`) o reforça.
+* O som só complementa esse feedback: `shared/lib/sounds.ts` (`expo-audio`) toca `assets/audio/` ao começar a lição (montagem do `LessonPlayer`) e ao acertar ou errar um exercício (junto com o háptico). Os sons respeitam o modo silencioso e não pausam a música de outros apps. O plugin do `expo-audio` fica sem microfone e sem reprodução em segundo plano.
+* A seção "Acessibilidade" de Ajustes tem dois switches, ambos preferências do aparelho no MMKV: "Som nos exercícios" (`sound.enabled`, ligado por padrão) e "Vibração nos exercícios" (`haptics.enabled`, ligado por padrão; desligado, nenhum háptico do app toca).
 * Textos em português simples e direto.
 * Áreas de toque com no mínimo 44×44 pt.
 

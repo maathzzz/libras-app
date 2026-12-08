@@ -14,6 +14,7 @@ import {
   useReminderOn,
   useReminderTime,
 } from '@/features/reminder';
+import { isHapticsEnabled, setHapticsEnabled } from '@/shared/lib/haptics';
 import { isSoundEnabled, setSoundEnabled } from '@/shared/lib/sounds';
 import { colors, radius, spacing } from '@/shared/theme';
 import { AppText, Button, IconButton, ScreenTitle, Switch, TextLink } from '@/shared/ui';
@@ -49,10 +50,15 @@ export function SettingsScreen() {
   const reminderTime = useReminderTime();
 
   const [soundOn, setSoundOn] = useState(isSoundEnabled);
+  const [hapticsOn, setHapticsOn] = useState(isHapticsEnabled);
 
   const onSoundChange = (on: boolean) => {
     setSoundEnabled(on);
     setSoundOn(on);
+  };
+  const onHapticsChange = (on: boolean) => {
+    setHapticsEnabled(on);
+    setHapticsOn(on);
   };
 
   useEffect(() => {
@@ -130,7 +136,7 @@ export function SettingsScreen() {
           )}
         </SettingsGroup>
 
-        <SettingsGroup title="Lições">
+        <SettingsGroup title="Acessibilidade">
           <SettingsRow
             title="Som nos exercícios"
             description="Sons ao começar a lição, acertar e errar"
@@ -139,6 +145,17 @@ export function SettingsScreen() {
                 value={soundOn}
                 onValueChange={onSoundChange}
                 accessibilityLabel="Som nos exercícios"
+              />
+            }
+          />
+          <SettingsRow
+            title="Vibração nos exercícios"
+            description="O celular vibra ao acertar e ao errar"
+            trailing={
+              <Switch
+                value={hapticsOn}
+                onValueChange={onHapticsChange}
+                accessibilityLabel="Vibração nos exercícios"
               />
             }
           />
