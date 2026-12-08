@@ -17,8 +17,8 @@ As ilustrações dos sinais são traço preto sobre branco sólido. Por isso **o
 | Branco `#FFFFFF`     | Placa do sinal. Fora dela, só em texto e ícone                            | `plate`, `text`, `onColor`                          |
 | Turquesa `#1FAFB0`   | Toque aqui: botão principal, links, aba ativa, campo em foco, toggle ligado | `action`, `actionDark`                            |
 | Azul `#2284C0`       | Você está aqui: lição atual, opção escolhida, progresso, XP               | `accent`, `accentDark`, `accentText`, `accentSoft`  |
-| Verde `#7ED046`      | Certo e concluído                                                         | `success`, `successDark`, `successSoft`             |
-| Vermelho `#FF6B6B`   | Errado e ações destrutivas                                                | `danger`, `dangerDark`, `dangerText`, `dangerSoft`  |
+| Verde `#7ED046`      | Certo e concluído                                                         | `success`, `successDark`, `successSoft`, `successVivid` |
+| Vermelho `#FF6B6B`   | Errado e ações destrutivas                                                | `danger`, `dangerDark`, `dangerText`, `dangerSoft`, `dangerVivid` |
 | Amarelo `#FFC83D`    | Só a sequência de dias e o recorde                                        | `warning`, `warningDark`                            |
 
 ### Superfícies e texto
@@ -38,6 +38,10 @@ As ilustrações dos sinais são traço preto sobre branco sólido. Por isso **o
 * Sobre `accent`, branco só em ícone ou texto a partir de 19 pt (4,1:1). Texto menor vai sobre `accentDark`.
 * Texto azul ou vermelho sobre fundo escuro usa `accentText` e `dangerText`, nunca `accent` e `danger`.
 * Certo e errado nunca dependem só da cor: sempre há ícone ou texto junto.
+
+### Exceção: resultado do exercício
+
+O painel de acerto/erro (`VerdictSheet`) usa fundos mais saturados (`successVivid` `#25601F` e `dangerVivid` `#6E2330`), com borda superior em `success`/`danger`. Ali o botão "Continuar" segue a cor do resultado (variantes `correct` e `wrong` do `Button`, com texto `onBright`) em vez do turquesa de ação.
 
 ### Exceção: card "Continuar onde parou"
 

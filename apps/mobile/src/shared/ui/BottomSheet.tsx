@@ -1,9 +1,9 @@
 import { useEffect, type ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, duration, radius, spacing } from '@/shared/theme';
+import { colors, depth, duration, radius, spacing } from '@/shared/theme';
 
 export type BottomSheetTone = 'default' | 'success' | 'danger';
 
@@ -12,10 +12,10 @@ type BottomSheetProps = {
   tone?: BottomSheetTone;
 };
 
-const backgrounds: Record<BottomSheetTone, string> = {
-  default: colors.surface,
-  success: colors.successSoft,
-  danger: colors.dangerSoft,
+const looks: Record<BottomSheetTone, { background: string; edge: string }> = {
+  default: { background: colors.surface, edge: colors.surface },
+  success: { background: colors.successVivid, edge: colors.success },
+  danger: { background: colors.dangerVivid, edge: colors.danger },
 };
 
 // Panel pinned to the bottom of the parent, over its content. The parent decides when it
@@ -40,23 +40,37 @@ export function BottomSheet({ children, tone = 'default' }: BottomSheetProps) {
   return (
     <Animated.View
       accessibilityViewIsModal
-      style={[
-        styles.sheet,
-        { backgroundColor: backgrounds[tone], paddingBottom: spacing['3xl'] + insets.bottom },
-        slideStyle,
-      ]}
+      style={[styles.rim, { backgroundColor: looks[tone].edge }, slideStyle]}
     >
-      {children}
+      <View
+        style={[
+          styles.sheet,
+          {
+            backgroundColor: looks[tone].background,
+            paddingBottom: spacing['3xl'] + insets.bottom,
+          },
+        ]}
+      >
+        {children}
+      </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  sheet: {
+  // The rim is a layer in the tone's color peeking out above the sheet, not a top border:
+  // with rounded corners, React Native thins a top-only border to nothing along the curve.
+  // On the default sheet the rim matches the background and does not show.
+  rim: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
+    paddingTop: depth.md,
+    borderTopLeftRadius: radius['4xl'],
+    borderTopRightRadius: radius['4xl'],
+  },
+  sheet: {
     gap: spacing.md,
     paddingTop: spacing['3xl'],
     paddingHorizontal: spacing['3xl'],

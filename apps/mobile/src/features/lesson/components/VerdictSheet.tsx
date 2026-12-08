@@ -1,17 +1,19 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
-import { colors, radius, sizes, spacing, type ColorToken } from '@/shared/theme';
+import { borderWidth, colors, radius, sizes, spacing, type ColorToken } from '@/shared/theme';
 import {
   AppText,
   BottomSheet,
   Button,
   Icon,
   type BottomSheetTone,
+  type ButtonVariant,
   type IconName,
 } from '@/shared/ui';
 
 import type { Verdict } from '../store/lessonStore';
+import { pickVerdictMessage, type VerdictMessage } from './verdictMessages';
 
 type VerdictSheetProps = {
   verdict: Verdict;
@@ -21,10 +23,10 @@ type VerdictSheetProps = {
 type VerdictLook = {
   tone: BottomSheetTone;
   icon: IconName;
-  background: string;
+  badge: string;
+  badgeRing: string;
   color: ColorToken;
-  title: string;
-  detail: string;
+  button: ButtonVariant;
 };
 
 // No XP here: the prototype shows "+12 XP", but XP is calculated by the BFF.
@@ -32,42 +34,52 @@ const looks: Record<Verdict, VerdictLook> = {
   correct: {
     tone: 'success',
     icon: 'check',
-    background: colors.success,
+    badge: colors.success,
+    badgeRing: colors.successDark,
     color: 'success',
-    title: 'Isso!',
-    detail: 'Muito bem, continue assim.',
+    button: 'correct',
   },
   wrong: {
     tone: 'danger',
     icon: 'close',
-    background: colors.danger,
+    badge: colors.danger,
+    badgeRing: colors.dangerDark,
     color: 'dangerText',
-    title: 'Ainda não',
-    detail: 'A resposta certa está marcada.',
+    button: 'wrong',
   },
 };
 
+// The sheet remounts for every exercise, so the last message lives outside it: that is what
+// keeps two verdicts in a row from reading the same.
+let lastMessage: VerdictMessage | null = null;
+
 export function VerdictSheet({ verdict, onContinue }: VerdictSheetProps) {
   const look = looks[verdict];
+  const [message] = useState(() => {
+    lastMessage = pickVerdictMessage(verdict, lastMessage);
+    return lastMessage;
+  });
 
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(`${look.title} ${look.detail}`);
-  }, [look]);
+    AccessibilityInfo.announceForAccessibility(`${message.title} ${message.detail}`);
+  }, [message]);
 
   return (
     <BottomSheet tone={look.tone}>
       <View style={styles.titleRow}>
-        <View style={[styles.badge, { backgroundColor: look.background }]}>
-          <Icon name={look.icon} size="md" color="onBright" />
+        <View style={[styles.badge, { backgroundColor: look.badge, borderColor: look.badgeRing }]}>
+          <Icon name={look.icon} size="lg" color="onBright" />
         </View>
-        <AppText variant="heading" color={look.color} accessibilityRole="header">
-          {look.title}
-        </AppText>
+        <View style={styles.texts}>
+          <AppText variant="heading" color={look.color} accessibilityRole="header">
+            {message.title}
+          </AppText>
+          <AppText variant="body" color="text">
+            {message.detail}
+          </AppText>
+        </View>
       </View>
-      <AppText variant="body" color="text">
-        {look.detail}
-      </AppText>
-      <Button label="Continuar" onPress={onContinue} />
+      <Button label="Continuar" variant={look.button} onPress={onContinue} />
     </BottomSheet>
   );
 }
@@ -76,7 +88,8 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.lg,
+    marginBottom: spacing.sm,
   },
   badge: {
     width: sizes.verdictIcon,
@@ -84,5 +97,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
+    borderWidth: borderWidth.thick,
+  },
+  texts: {
+    flex: 1,
+    gap: spacing['3xs'],
   },
 });

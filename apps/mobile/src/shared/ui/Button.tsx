@@ -15,7 +15,9 @@ import {
 import { AppText } from './AppText';
 
 // `danger` is the outlined "sign out" button. `inverse` is the white button of the next lesson card.
-export type ButtonVariant = 'primary' | 'secondary' | 'inverse' | 'danger' | 'ghost';
+// `correct` and `wrong` are the filled buttons of the exercise verdict, in its color.
+export type ButtonVariant =
+  'primary' | 'secondary' | 'inverse' | 'danger' | 'ghost' | 'correct' | 'wrong';
 
 type ButtonProps = {
   label: string;
@@ -67,6 +69,20 @@ const appearances: Record<ButtonVariant | 'disabled', Appearance> = {
     },
     text: 'buttonSmall',
     textColor: 'dangerText',
+  },
+  correct: {
+    container: { height: sizes.buttonLg, backgroundColor: colors.success },
+    rest: raised(colors.successDark, depth.lg),
+    pressed: { ...raised(colors.successDark, depth.pressed), ...pressedOffset(depth.lg) },
+    text: 'button',
+    textColor: 'onBright',
+  },
+  wrong: {
+    container: { height: sizes.buttonLg, backgroundColor: colors.danger },
+    rest: raised(colors.dangerDark, depth.lg),
+    pressed: { ...raised(colors.dangerDark, depth.pressed), ...pressedOffset(depth.lg) },
+    text: 'button',
+    textColor: 'onBright',
   },
   ghost: {
     container: { height: sizes.minTouchTarget },

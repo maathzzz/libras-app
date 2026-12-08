@@ -29,11 +29,13 @@ const palette = {
   green: '#7ED046',
   greenDark: '#4F8F25',
   greenSoft: '#203F2C',
+  greenVivid: '#25601F',
 
   red: '#FF6B6B',
   redDark: '#A83C42',
   redLight: '#FF8A8A',
   redSoft: '#47282F',
+  redVivid: '#6E2330',
 
   yellow: '#FFC83D',
   yellowDark: '#B88612',
@@ -77,12 +79,17 @@ export const colors = {
   success: palette.green,
   successDark: palette.greenDark,
   successSoft: palette.greenSoft,
+  // Background of the "correct" verdict sheet: deeper and more saturated than `successSoft`,
+  // so the result is felt at a glance. Keeps `success` text at 3:1 and white at 7:1.
+  successVivid: palette.greenVivid,
 
   // Wrong answers and destructive actions. Always next to an icon or text.
   danger: palette.red,
   dangerDark: palette.redDark,
   dangerText: palette.redLight,
   dangerSoft: palette.redSoft,
+  // Background of the "wrong" verdict sheet. Keeps `dangerText` at 4.5:1 and white at 9:1.
+  dangerVivid: palette.redVivid,
 
   // Streak and its record, nothing else.
   warning: palette.yellow,
@@ -252,7 +259,7 @@ export const sizes = {
   // Round "medals" in the style of the trail nodes: stat tiles, achievements, home cards.
   medalSm: 40,
   medalMd: 48,
-  verdictIcon: 34,
+  verdictIcon: 44,
   // A chosen or checked sign: a gap around its white plate, the colored ring and the badge
   // on its corner.
   plateRingGap: 4,
