@@ -5,7 +5,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, useWindowDimensions, View } 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/shared/theme';
-import { AppText, Button, Header } from '@/shared/ui';
+import { AppText, Button, Header, SignZoomArea } from '@/shared/ui';
 
 import { useStudyStore } from '../store/studyStore';
 import { StudyBlockView } from './StudyBlockView';
@@ -69,52 +69,54 @@ function StudyReader({ guide }: { guide: StudyGuide }) {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
-      <Header
-        onClose={() => router.back()}
-        closeLabel="Sair do estudo"
-        steps={studySteps(total, pageIndex)}
-      />
-      {/* Keyed by page so each new page starts scrolled to the top. */}
-      <ScrollView key={page.id} contentContainerStyle={styles.content}>
-        <View style={styles.title}>
-          <AppText variant="kicker" color="accentText">
-            {`${guide.title} · Página ${pageIndex + 1} de ${total}`}
-          </AppText>
-          <AppText variant="title" accessibilityRole="header">
-            {page.title}
-          </AppText>
+    <SignZoomArea>
+      <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
+        <Header
+          onClose={() => router.back()}
+          closeLabel="Sair do estudo"
+          steps={studySteps(total, pageIndex)}
+        />
+        {/* Keyed by page so each new page starts scrolled to the top. */}
+        <ScrollView key={page.id} contentContainerStyle={styles.content}>
+          <View style={styles.title}>
+            <AppText variant="kicker" color="accentText">
+              {`${guide.title} · Página ${pageIndex + 1} de ${total}`}
+            </AppText>
+            <AppText variant="title" accessibilityRole="header">
+              {page.title}
+            </AppText>
+          </View>
+          <View style={styles.blocks}>
+            {rows.map((row, index) =>
+              row.kind === 'full' ? (
+                <StudyBlockView
+                  key={index}
+                  block={row.block}
+                  columnWidth={columnWidth}
+                  fullWidth={fullWidth}
+                />
+              ) : (
+                // A sign left alone in its row is centered, so it does not look like a gap.
+                <View key={index} style={styles.signRow}>
+                  {row.signs.map((sign, signIndex) => (
+                    <StudyBlockView
+                      key={signIndex}
+                      block={sign}
+                      columnWidth={columnWidth}
+                      fullWidth={fullWidth}
+                    />
+                  ))}
+                </View>
+              ),
+            )}
+          </View>
+        </ScrollView>
+        <View style={styles.footer}>
+          <Button label={isLast ? 'Concluir' : 'Continuar'} onPress={onContinue} />
+          {pageIndex > 0 && <Button label="Voltar" variant="ghost" onPress={previousPage} />}
         </View>
-        <View style={styles.blocks}>
-          {rows.map((row, index) =>
-            row.kind === 'full' ? (
-              <StudyBlockView
-                key={index}
-                block={row.block}
-                columnWidth={columnWidth}
-                fullWidth={fullWidth}
-              />
-            ) : (
-              // A sign left alone in its row is centered, so it does not look like a gap.
-              <View key={index} style={styles.signRow}>
-                {row.signs.map((sign, signIndex) => (
-                  <StudyBlockView
-                    key={signIndex}
-                    block={sign}
-                    columnWidth={columnWidth}
-                    fullWidth={fullWidth}
-                  />
-                ))}
-              </View>
-            ),
-          )}
-        </View>
-      </ScrollView>
-      <View style={styles.footer}>
-        <Button label={isLast ? 'Concluir' : 'Continuar'} onPress={onContinue} />
-        {pageIndex > 0 && <Button label="Voltar" variant="ghost" onPress={previousPage} />}
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </SignZoomArea>
   );
 }
 

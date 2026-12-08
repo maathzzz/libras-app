@@ -1,8 +1,8 @@
 import type { StudyBlock } from '@libras/contracts';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, radius, sizes, spacing } from '@/shared/theme';
-import { AppText, Card, Icon, SignImage } from '@/shared/ui';
+import { AppText, Card, Icon, SignImage, useSignZoom } from '@/shared/ui';
 
 import { signFrameSize } from './studyView';
 
@@ -72,17 +72,26 @@ function SignCard({ block, columnWidth, fullWidth }: SignCardProps) {
     frameGap,
     maxFrame: sizes.handSignFrame,
   });
+  const zoom = useSignZoom();
+  const showSign = () => zoom(block.images);
 
   return (
     <View style={[styles.sign, { width }]}>
       <AppText variant="heading" align="center">
         {block.label}
       </AppText>
-      <View style={styles.frames}>
+      {/* A tap is enough, as in the alphabet sheet; holding also works, as in a lesson. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Ampliar o sinal ${block.label}`}
+        onPress={showSign}
+        onLongPress={showSign}
+        style={styles.frames}
+      >
         {block.images.map((image, index) => (
           <SignImage key={`${index}-${image.url}`} image={image} size={frameSize} />
         ))}
-      </View>
+      </Pressable>
       {block.description && (
         <AppText variant="caption" align="center">
           {block.description}
