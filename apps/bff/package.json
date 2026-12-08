@@ -15,7 +15,8 @@
     "db:seed:generate": "tsx scripts/seed/generateSeed.ts",
     "dev:token": "tsx --env-file-if-exists=.env scripts/devToken.ts",
     "admin:create": "tsx --env-file-if-exists=.env scripts/createAdmin.ts",
-    "content:alphabet": "tsx --env-file-if-exists=.env scripts/updateAlphabetUnit.ts"
+    "content:alphabet": "tsx --env-file-if-exists=.env scripts/updateAlphabetUnit.ts",
+    "content:upcoming": "tsx --env-file-if-exists=.env scripts/addUpcomingLessons.ts"
   },
   "dependencies": {
     "@libras/contracts": "workspace:*",

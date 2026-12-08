@@ -19,6 +19,13 @@ describe('seed content', () => {
     ]);
   });
 
+  it('gives lessons to every unit but "Saudações", which gets them in the CMS', () => {
+    const unitsWithLessons = new Set(content.lessons.map((lesson) => lesson.unitId));
+    expect(content.units.filter((unit) => !unitsWithLessons.has(unit.id)).map((u) => u.id)).toEqual(
+      ['saudacoes'],
+    );
+  });
+
   it('teaches every letter and the numbers 0 to 10', () => {
     const taught = new Set(ALPHABET_LESSONS.flatMap((lesson) => lesson.signIds));
     expect(taught).toEqual(new Set(content.signs.map((sign) => sign.id)));

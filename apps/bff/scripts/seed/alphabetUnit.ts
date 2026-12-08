@@ -63,7 +63,7 @@ const match =
 
 // `keyboard` is the signs offered, in order. Signs with movement stay out of it: their two
 // pictures would be too small there.
-const spell =
+export const spell =
   (word: string, keyboard: string, signId: (character: string) => string = letter): ExercisePlan =>
   ({ id }) => ({
     id: `${id}:fingerspelling:${word.toLowerCase()}`,

@@ -10,9 +10,11 @@ import {
 
 import { buildExercise, shownSignIds } from '../../src/modules/authoring/domain/CmsExercise';
 import { ALPHABET_LESSONS } from './alphabetUnit';
+import { UPCOMING_UNITS, type PlannedUnit } from './upcomingUnits';
 
-// Seed content for the development project. Only "Alfabeto e numerais" has lessons; the
-// other units get theirs when each one is planned.
+// Seed content for the development project. "Alfabeto e numerais" has its full plan;
+// "Objetos do cotidiano", "Família e parentes" and "Conversa 1" have fingerspelling starter
+// lessons (upcomingUnits.ts). "Saudações" gets its lessons in the CMS.
 
 export interface SeedSign {
   id: string;
@@ -179,6 +181,11 @@ const UNIT_TITLES = [
   ['conversa-1', 'Conversa 1'],
 ] as const;
 
+const PLANNED_UNITS: readonly PlannedUnit[] = [
+  { unitId: 'alfabeto-e-numerais', lessons: ALPHABET_LESSONS },
+  ...UPCOMING_UNITS,
+];
+
 // Validates every lesson with the same schemas the BFF serves, so the seed can never hold
 // an exercise the app cannot render.
 export function buildSeedContent(): SeedContent {
@@ -189,14 +196,12 @@ export function buildSeedContent(): SeedContent {
     position: index + 1,
   }));
 
-  const lessons = ALPHABET_LESSONS.map(({ id, title }, index) => ({
-    id,
-    unitId: 'alfabeto-e-numerais',
-    title,
-    position: index + 1,
-  }));
+  const lessons = PLANNED_UNITS.flatMap(({ unitId, lessons: planned }) =>
+    planned.map(({ id, title }, index) => ({ id, unitId, title, position: index + 1 })),
+  );
 
-  const exercises = ALPHABET_LESSONS.flatMap(({ id: lessonId, title, exercises: planned }) => {
+  const plannedLessons = PLANNED_UNITS.flatMap((unit) => unit.lessons);
+  const exercises = plannedLessons.flatMap(({ id: lessonId, title, exercises: planned }) => {
     const built = planned.map(({ id, fields }) => buildExercise(id, fields, cmsSignsById));
     const bundle = LessonBundle.parse({ id: lessonId, title, exercises: built });
     return planned.map(({ fields }, index) => ({
