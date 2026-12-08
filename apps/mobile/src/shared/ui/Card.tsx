@@ -19,6 +19,8 @@ type CardProps = {
   children: ReactNode;
   tone?: CardTone;
   onPress?: () => void;
+  /** Only for a card that also has onPress. */
+  onLongPress?: (() => void) | undefined;
   accessibilityLabel?: string;
   selected?: boolean;
   /** White card for an option that is a sign picture; the tone shows as a ring around it. */
@@ -64,6 +66,7 @@ export function Card({
   children,
   tone = 'default',
   onPress,
+  onLongPress,
   accessibilityLabel,
   selected,
   plate = false,
@@ -85,6 +88,7 @@ export function Card({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       onPress={onPress}
+      onLongPress={onLongPress}
       style={({ pressed }) => [
         styles.base,
         styles.pressable,

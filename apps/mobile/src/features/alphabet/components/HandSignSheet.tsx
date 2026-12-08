@@ -2,7 +2,15 @@ import { Redirect, router } from 'expo-router';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { colors, radius, sizes, spacing } from '@/shared/theme';
-import { AppText, BottomSheet, Button, IconButton, SignImage } from '@/shared/ui';
+import {
+  AppText,
+  BottomSheet,
+  Button,
+  IconButton,
+  SignImage,
+  SignZoomArea,
+  useSignZoom,
+} from '@/shared/ui';
 
 import { findHandSign, type HandSign } from '../content/handSigns';
 
@@ -24,16 +32,18 @@ export function HandSignSheet({ signId }: HandSignSheetProps) {
   if (!sign) return <Redirect href="/alphabet" />;
 
   return (
-    <View style={styles.screen}>
-      {/* Screen readers use the close button instead of this full-screen tap target. */}
-      <Pressable
-        accessible={false}
-        importantForAccessibility="no"
-        style={styles.backdrop}
-        onPress={close}
-      />
-      <SheetContent sign={sign} />
-    </View>
+    <SignZoomArea>
+      <View style={styles.screen}>
+        {/* Screen readers use the close button instead of this full-screen tap target. */}
+        <Pressable
+          accessible={false}
+          importantForAccessibility="no"
+          style={styles.backdrop}
+          onPress={close}
+        />
+        <SheetContent sign={sign} />
+      </View>
+    </SignZoomArea>
   );
 }
 
@@ -48,6 +58,7 @@ function SheetContent({ sign }: { sign: HandSign }) {
   const count = sign.images.length;
   const available = width - sheetPadding * 2 - imageAreaPadding * 2 - frameGap * (count - 1);
   const frameSize = Math.min(sizes.handSignFrame, available / count);
+  const zoom = useSignZoom();
 
   return (
     <BottomSheet>
@@ -60,11 +71,17 @@ function SheetContent({ sign }: { sign: HandSign }) {
         </View>
         <IconButton icon="close" accessibilityLabel="Fechar" onPress={close} look="filled" />
       </View>
-      <View style={styles.imageArea}>
+      {/* One tap is enough here: the sheet has nothing else to do with the picture. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Ampliar o sinal ${sign.label}`}
+        onPress={() => zoom(sign.images)}
+        style={styles.imageArea}
+      >
         {sign.images.map((image, index) => (
           <SignImage key={index} image={image} size={frameSize} />
         ))}
-      </View>
+      </Pressable>
       <AppText variant="body" color="textMuted">
         {sign.description}
       </AppText>

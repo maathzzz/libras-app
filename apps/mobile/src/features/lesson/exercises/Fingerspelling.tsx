@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { borderWidth, colors, radius, sizes, spacing } from '@/shared/theme';
-import { AppText, Button, SignImage } from '@/shared/ui';
+import { AppText, Button, SignImage, useSignZoom } from '@/shared/ui';
 
 import { SignSequence } from '../components/SignSequence';
 import { lessonGutter, optionGap, optionPadding } from './layout';
@@ -35,6 +35,7 @@ export function Fingerspelling({
 }: ExerciseProps<'fingerspelling'>) {
   const { options, correctOptionIds, word } = exercise;
   const { width } = useWindowDimensions();
+  const zoom = useSignZoom();
   const contentWidth = width - lessonGutter * 2;
   const columns = options.length > 4 ? 3 : 2;
   const cardWidth = (contentWidth - optionGap * (columns - 1)) / columns;
@@ -102,6 +103,7 @@ export function Fingerspelling({
                   accessibilityLabel={`Opção ${index + 1}: ${option.images.map((image) => image.alt).join(', ')}`}
                   disabled={spelled.length === correctOptionIds.length}
                   onPress={() => change([...spelled, option.id])}
+                  onLongPress={() => zoom(option.images)}
                 >
                   <SignSequence
                     images={option.images}
@@ -138,6 +140,7 @@ type SignSlotsProps = {
 };
 
 function SignSlots({ width, labels, signs, stateOf }: SignSlotsProps) {
+  const zoom = useSignZoom();
   const count = labels.length;
   const size = Math.min(sizes.spellingSlot, (width - slotGap * (count - 1)) / count);
 
@@ -147,10 +150,14 @@ function SignSlots({ width, labels, signs, stateOf }: SignSlotsProps) {
         const state = stateOf(index);
         const image = signs[index]?.images[0];
         return (
-          <View
+          <Pressable
             key={index}
             accessible
             accessibilityLabel={`${label}: ${image?.alt ?? 'vazio'}${slotOutcomes[state]}`}
+            onLongPress={() => {
+              const sign = signs[index];
+              if (sign) zoom(sign.images);
+            }}
             style={styles.slot}
           >
             <View
@@ -162,7 +169,7 @@ function SignSlots({ width, labels, signs, stateOf }: SignSlotsProps) {
               {image && <SignImage image={image} size={size - borderWidth.thick * 2} compact />}
             </View>
             <AppText variant="subtitle">{label}</AppText>
-          </View>
+          </Pressable>
         );
       })}
     </View>

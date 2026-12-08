@@ -20,6 +20,7 @@ export { Screen } from './Screen';
 export { ScreenTitle } from './ScreenTitle';
 export { SegmentBar } from './SegmentBar';
 export { SignImage, type BundledSignImage } from './SignImage';
+export { SignZoomArea, useSignZoom } from './SignZoom';
 export { StatTile, type StatTileTone } from './StatTile';
 export { Switch } from './Switch';
 export { TextField } from './TextField';

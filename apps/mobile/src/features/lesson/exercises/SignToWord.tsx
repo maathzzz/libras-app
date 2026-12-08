@@ -1,7 +1,7 @@
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { colors, depth, radius, raised, sizes, spacing } from '@/shared/theme';
-import { AppText } from '@/shared/ui';
+import { AppText, useSignZoom } from '@/shared/ui';
 
 import { SignSequence } from '../components/SignSequence';
 import { lessonGutter } from './layout';
@@ -20,6 +20,7 @@ export function SignToWord({
   onAnswerChange,
 }: ExerciseProps<'sign_to_word'>) {
   const { width } = useWindowDimensions();
+  const zoom = useSignZoom();
   const signWidth = width - lessonGutter * 2 - signCardPadding * 2;
   const context = { chosenId: answer?.optionId, correctId: exercise.correctOptionId, checked };
 
@@ -31,13 +32,17 @@ export function SignToWord({
           O que este sinal significa?
         </AppText>
       </View>
-      <View style={styles.signCard}>
+      <Pressable
+        accessible={false}
+        onLongPress={() => zoom(exercise.images)}
+        style={styles.signCard}
+      >
         <SignSequence
           images={exercise.images}
           width={signWidth}
           maxFrameSize={sizes.signFrameMax}
         />
-      </View>
+      </Pressable>
       <View style={styles.options}>
         {exercise.options.map((option) => (
           <OptionCard

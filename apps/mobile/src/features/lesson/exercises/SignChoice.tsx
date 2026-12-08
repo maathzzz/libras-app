@@ -2,7 +2,7 @@ import type { SignImageSequence } from '@libras/contracts';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { spacing } from '@/shared/theme';
-import { AppText } from '@/shared/ui';
+import { AppText, useSignZoom } from '@/shared/ui';
 
 import { SignSequence } from '../components/SignSequence';
 import { lessonGutter, optionGap, optionPadding } from './layout';
@@ -33,6 +33,7 @@ export function SignChoice({
   onChoose,
 }: SignChoiceProps) {
   const { width } = useWindowDimensions();
+  const zoom = useSignZoom();
   const cardWidth = (width - lessonGutter * 2 - optionGap * (columns - 1)) / columns;
   const context = { chosenId, correctId: correctOptionId, checked };
 
@@ -53,6 +54,7 @@ export function SignChoice({
               accessibilityLabel={`Opção ${index + 1}: ${option.images.map((image) => image.alt).join(', ')}`}
               disabled={checked}
               onPress={() => onChoose(option.id)}
+              onLongPress={() => zoom(option.images)}
             >
               <SignSequence images={option.images} width={cardWidth - optionPadding * 2} />
             </OptionCard>

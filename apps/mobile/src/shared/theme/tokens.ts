@@ -114,6 +114,9 @@ export const colors = {
   lockedText: palette.night100,
 
   overlay: 'rgba(5, 12, 15, 0.7)',
+  // Over the blur behind a zoomed sign: lighter than `overlay`, so the blur shows, and still
+  // dark where the device cannot blur.
+  zoomScrim: 'rgba(5, 12, 15, 0.45)',
 } as const;
 
 export type ColorToken = keyof typeof colors;

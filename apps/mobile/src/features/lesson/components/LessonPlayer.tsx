@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { haptics } from '@/shared/lib/haptics';
 import { sounds } from '@/shared/lib/sounds';
 import { colors, spacing } from '@/shared/theme';
-import { Button, Header } from '@/shared/ui';
+import { Button, Header, SignZoomArea } from '@/shared/ui';
 
 import { ExerciseView } from '../exercises/ExerciseView';
 import { lessonGutter } from '../exercises/layout';
@@ -57,26 +57,29 @@ export function LessonPlayer() {
 
   return (
     <View style={styles.root}>
-      <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
-        <Header
-          onClose={() => router.back()}
-          closeLabel="Sair da lição"
-          steps={lessonSteps(total, currentIndex, checked)}
-        />
-        <ScrollView contentContainerStyle={styles.content}>
-          <ExerciseView
-            key={exercise.id}
-            exercise={exercise}
-            answer={selection}
-            checked={checked}
-            onAnswerChange={select}
+      {/* Holding a sign shows it full screen over the whole lesson, verdict included. */}
+      <SignZoomArea>
+        <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
+          <Header
+            onClose={() => router.back()}
+            closeLabel="Sair da lição"
+            steps={lessonSteps(total, currentIndex, checked)}
           />
-        </ScrollView>
-        <View style={styles.footer}>
-          <Button label="Verificar" onPress={onCheck} disabled={!selection || checked} />
-        </View>
-      </SafeAreaView>
-      {verdict && <VerdictSheet key={exercise.id} verdict={verdict} onContinue={onContinue} />}
+          <ScrollView contentContainerStyle={styles.content}>
+            <ExerciseView
+              key={exercise.id}
+              exercise={exercise}
+              answer={selection}
+              checked={checked}
+              onAnswerChange={select}
+            />
+          </ScrollView>
+          <View style={styles.footer}>
+            <Button label="Verificar" onPress={onCheck} disabled={!selection || checked} />
+          </View>
+        </SafeAreaView>
+        {verdict && <VerdictSheet key={exercise.id} verdict={verdict} onContinue={onContinue} />}
+      </SignZoomArea>
     </View>
   );
 }

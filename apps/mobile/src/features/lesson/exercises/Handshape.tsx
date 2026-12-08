@@ -1,7 +1,7 @@
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { colors, depth, radius, raised, sizes, spacing } from '@/shared/theme';
-import { AppText } from '@/shared/ui';
+import { AppText, useSignZoom } from '@/shared/ui';
 
 import { SignSequence } from '../components/SignSequence';
 import { lessonGutter, optionGap, optionPadding, verdictRoom } from './layout';
@@ -22,6 +22,7 @@ export function Handshape({
 }: ExerciseProps<'handshape'>) {
   const { sign, options } = exercise;
   const { width } = useWindowDimensions();
+  const zoom = useSignZoom();
   const contentWidth = width - lessonGutter * 2;
   const cardWidth = (contentWidth - optionGap) / columns;
   const context = { chosenId: answer?.optionId, correctId: exercise.correctOptionId, checked };
@@ -34,13 +35,13 @@ export function Handshape({
           {`Qual destes sinais usa a mesma mão de ${sign.label}?`}
         </AppText>
       </View>
-      <View style={styles.signCard}>
+      <Pressable accessible={false} onLongPress={() => zoom(sign.images)} style={styles.signCard}>
         <SignSequence
           images={sign.images}
           width={contentWidth - optionPadding * 2}
           maxFrameSize={sizes.handshapeFrame}
         />
-      </View>
+      </Pressable>
       <View style={styles.grid}>
         {options.map((option, index) => {
           const alt = option.images.map((image) => image.alt).join(', ');
@@ -52,6 +53,7 @@ export function Handshape({
                 accessibilityLabel={`Opção ${index + 1}: ${checked ? `${option.label}, ` : ''}${alt}`}
                 disabled={checked}
                 onPress={() => onAnswerChange({ type: 'handshape', optionId: option.id })}
+                onLongPress={() => zoom(option.images)}
               >
                 <SignSequence
                   images={option.images}

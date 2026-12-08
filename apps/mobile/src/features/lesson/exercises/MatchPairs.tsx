@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { sizes, spacing } from '@/shared/theme';
-import { AppText } from '@/shared/ui';
+import { AppText, useSignZoom } from '@/shared/ui';
 
 import { SignSequence } from '../components/SignSequence';
 import { lessonGutter, optionGap, optionPadding, verdictRoom } from './layout';
@@ -18,6 +18,7 @@ const columns = 2;
 export function MatchPairs({ exercise, checked, onAnswerChange }: ExerciseProps<'match_pairs'>) {
   const { pairs } = exercise;
   const { width } = useWindowDimensions();
+  const zoom = useSignZoom();
   const cardWidth = (width - lessonGutter * 2 - optionGap) / columns;
   // Unfinished links live here: the lesson only knows complete answers.
   const [pairing, setPairing] = useState(emptyPairing);
@@ -75,7 +76,11 @@ export function MatchPairs({ exercise, checked, onAnswerChange }: ExerciseProps<
           return (
             <View key={pair.id} style={styles.row}>
               <View style={{ width: cardWidth }}>
-                <OptionCard sign {...cardProps('sign', pair.id, `Sinal ${index + 1}: ${alt}`)}>
+                <OptionCard
+                  sign
+                  {...cardProps('sign', pair.id, `Sinal ${index + 1}: ${alt}`)}
+                  onLongPress={() => zoom(pair.images)}
+                >
                   <SignSequence
                     images={pair.images}
                     width={cardWidth - optionPadding * 2}

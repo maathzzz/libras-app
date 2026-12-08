@@ -12,6 +12,8 @@ type OptionCardProps = {
   accessibilityLabel: string;
   disabled: boolean;
   onPress: () => void;
+  /** Holding the option; still works after checking, to look at a sign closely. */
+  onLongPress?: () => void;
   /** The option is a sign picture instead of a word. */
   sign?: boolean;
   /** Short text on the corner, such as the number of a linked pair. */
@@ -37,6 +39,7 @@ export function OptionCard({
   accessibilityLabel,
   disabled,
   onPress,
+  onLongPress,
   sign = false,
   badge,
 }: OptionCardProps) {
@@ -51,6 +54,7 @@ export function OptionCard({
       onPress={() => {
         if (!disabled) onPress();
       }}
+      onLongPress={onLongPress}
     >
       {children}
       {/* The icon repeats the color so the outcome does not depend on telling green from red. */}
