@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { loadAccountEmail, useAccountEmail } from '@/features/auth';
 import { loadProfile, useProfile } from '@/features/profile';
 import { colors, spacing } from '@/shared/theme';
 import { IconButton, ScreenTitle } from '@/shared/ui';
@@ -11,13 +12,15 @@ import { PillButton } from './PillButton';
 import { SettingsGroup } from './SettingsGroup';
 import { SettingsRow } from './SettingsRow';
 
-// Opened by "Editar" on the settings profile card. The name lives in the BFF; the password
-// lives in Supabase Auth and changes with a code sent by e-mail.
+// Opened by "Editar" on the settings profile card. The name lives in the BFF; the e-mail and
+// the password live in Supabase Auth and change with a code sent by e-mail.
 export function EditProfileScreen() {
   const profile = useProfile();
+  const email = useAccountEmail();
 
   useEffect(() => {
     void loadProfile();
+    void loadAccountEmail();
   }, []);
 
   return (
@@ -43,6 +46,18 @@ export function EditProfileScreen() {
                 tone="neutral"
                 accessibilityLabel="Alterar nome"
                 onPress={() => router.push('/edit-name')}
+              />
+            }
+          />
+          <SettingsRow
+            title="E-mail"
+            description={email ?? undefined}
+            trailing={
+              <PillButton
+                label="Alterar"
+                tone="neutral"
+                accessibilityLabel="Alterar e-mail"
+                onPress={() => router.push('/change-email')}
               />
             }
           />

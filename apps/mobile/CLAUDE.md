@@ -42,7 +42,7 @@ src/
 * Toda chamada ao BFF passa por `shared/api/client.ts`, que injeta o token e valida a resposta com `contracts`. Toda falha vira um `ApiError` com `kind`: `network` (sem resposta ou tempo esgotado), `server` (5xx ou resposta fora do contrato, `code: INVALID\_RESPONSE`) ou `request` (4xx, com o `code` do BFF). Os stores usam `isNetworkError` para separar "sem internet" de "erro do servidor".
 * Contas de operador do CMS (`app\_metadata.role = 'admin'`) não entram no app: o login as recusa com a mensagem `operatorAccount` e encerra a sessão, e um 403 `OPERATOR\_ACCOUNT` do BFF também encerra a sessão.
 * O app usa o Supabase **apenas** para autenticação. Dados de negócio vêm sempre do BFF.
-* O cadastro não exige confirmação de e-mail: a opção **Confirm email** fica desativada no Supabase, e o `signUp` já devolve uma sessão que leva o usuário direto ao app. Se o `signUp` voltar sem sessão (a opção foi religada), o app mostra um erro e mantém o usuário no cadastro. Só a recuperação de senha e a troca de senha em "Editar perfil" enviam e-mail (código de 6 dígitos, templates em `supabase/templates`).
+* O cadastro não exige confirmação de e-mail: a opção **Confirm email** fica desativada no Supabase, e o `signUp` já devolve uma sessão que leva o usuário direto ao app. Se o `signUp` voltar sem sessão (a opção foi religada), o app mostra um erro e mantém o usuário no cadastro. Só a recuperação de senha e as trocas de senha e de e-mail em "Editar perfil" enviam e-mail (código de 6 dígitos, templates em `supabase/templates`).
 * O app conhece só a chave publicável do Supabase. A chave secreta nunca entra no app: qualquer operação administrativa (como excluir a conta) passa pelo BFF.
 * A sessão do Supabase (que pode passar do limite de tamanho por valor do `expo-secure-store`) fica em um MMKV criptografado (`shared/lib/secureStorage.ts`), cuja chave fica no `expo-secure-store`. O MMKV comum é usado só para dados não sensíveis.
 * O cliente Supabase (`shared/api/supabase.ts`) usa `EXPO\_PUBLIC\_SUPABASE\_URL` e `EXPO\_PUBLIC\_SUPABASE\_PUBLISHABLE\_KEY`. `client.ts` envia o token no header `Authorization`; diante de um 401 renova a sessão uma vez e repete a requisição, e se a renovação for recusada encerra a sessão.
@@ -77,9 +77,10 @@ src/
 
 ## Editar perfil
 
-* O "Editar" do card de perfil em Ajustes abre `edit-profile` (`EditProfileScreen`, em `features/settings`), com Nome e Senha.
+* O "Editar" do card de perfil em Ajustes abre `edit-profile` (`EditProfileScreen`, em `features/settings`), com Nome, E-mail e Senha.
 * **Nome** (`edit-name`, `EditNameScreen` em `features/profile`): fica no BFF e muda pelo `PATCH /v1/me`, como a meta diária. De 1 a 60 caracteres, como no cadastro.
 * **Senha** (`change-password` → `change-password-code` → `change-password-new`, em `features/auth`): o mesmo fluxo de "Esqueci minha senha", com o código enviado ao e-mail da conta. O código abre uma nova sessão da mesma conta, então o aluno continua dentro. Ao contrário do fluxo sem sessão, sair no meio (`cancelPasswordChange`) não encerra a sessão.
+* **E-mail** (`change-email` → `change-email-code`): `updateUser({ email })` manda um código ao novo endereço e, com "Secure email change" ligado no Supabase, outro ao atual. O app pede primeiro o código do novo e só pede o do atual se o Supabase responder que ainda falta (`verifyOtp` sem usuário nem sessão: `waitingOtherCode`). Assim o fluxo funciona com a opção ligada ou desligada. O e-mail da conta vem da sessão (`accountEmail` no `authStore`, carregado por `loadAccountEmail`).
 
 ## Lembrete de streak
 

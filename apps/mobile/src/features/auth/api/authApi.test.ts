@@ -2,7 +2,14 @@ import { AuthApiError, AuthRetryableFetchError } from '@supabase/supabase-js';
 
 import { getSupabase } from '@/shared/api/supabase';
 
-import { AuthFailure, signInWithPassword, signUpWithPassword, verifyResetCode } from './authApi';
+import {
+  AuthFailure,
+  requestEmailChange,
+  signInWithPassword,
+  signUpWithPassword,
+  verifyEmailChange,
+  verifyResetCode,
+} from './authApi';
 
 jest.mock('@/shared/api/supabase', () => ({ getSupabase: jest.fn() }));
 
@@ -10,6 +17,7 @@ const auth = {
   signInWithPassword: jest.fn(),
   signOut: jest.fn(),
   signUp: jest.fn(),
+  updateUser: jest.fn(),
   verifyOtp: jest.fn(),
 };
 jest.mocked(getSupabase).mockReturnValue({ auth } as unknown as ReturnType<typeof getSupabase>);
@@ -92,5 +100,41 @@ describe('signUpWithPassword', () => {
     await expect(signUpWithPassword(credentials)).rejects.toMatchObject({
       reason: 'confirmationRequired',
     });
+  });
+});
+
+describe('requestEmailChange', () => {
+  it('explains an address that belongs to another account', async () => {
+    auth.updateUser.mockResolvedValue({
+      data: { user: null },
+      error: apiError('email_exists', 422),
+    });
+
+    await expect(requestEmailChange('bia@exemplo.com')).rejects.toMatchObject({
+      reason: 'emailTaken',
+    });
+  });
+});
+
+describe('verifyEmailChange', () => {
+  it('reports the change when Supabase answers with the updated user', async () => {
+    auth.verifyOtp.mockResolvedValue({
+      data: { user: { id: '1', email: 'bia@exemplo.com' }, session: { access_token: 't' } },
+      error: null,
+    });
+
+    await expect(verifyEmailChange('bia@exemplo.com', '123456')).resolves.toBe('changed');
+    expect(auth.verifyOtp).toHaveBeenCalledWith({
+      email: 'bia@exemplo.com',
+      token: '123456',
+      type: 'email_change',
+    });
+  });
+
+  // "Secure email change": the first of the two codes answers with neither user nor session.
+  it('reports that the code sent to the other address is still missing', async () => {
+    auth.verifyOtp.mockResolvedValue({ data: { user: null, session: null }, error: null });
+
+    await expect(verifyEmailChange('bia@exemplo.com', '123456')).resolves.toBe('waitingOtherCode');
   });
 });

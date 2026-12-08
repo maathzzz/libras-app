@@ -5,6 +5,8 @@ const messages: Record<AuthFailureReason, string> = {
   confirmationRequired:
     'Não foi possível concluir seu cadastro agora. Tente de novo mais tarde ou entre em contato com o suporte.',
   emailInUse: 'Este e-mail já tem uma conta. Entre com ele ou recupere a senha.',
+  emailTaken: 'Este e-mail já é usado por outra conta. Escolha outro.',
+  sameEmail: 'Este já é o e-mail da sua conta.',
   invalidCode: 'Código inválido ou expirado. Confira o e-mail ou peça um novo código.',
   weakPassword: 'Essa senha é fácil de adivinhar. Escolha outra.',
   samePassword: 'A nova senha precisa ser diferente da antiga.',

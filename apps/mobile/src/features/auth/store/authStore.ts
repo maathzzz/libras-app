@@ -9,6 +9,11 @@ import { authErrorMessage } from '../messages';
 // `restoring` lasts only while the saved session is read at startup; the splash covers it.
 export type AuthStatus = 'restoring' | 'signedOut' | 'signedIn';
 
+/** Which code the e-mail change waits for: the new address's, then maybe the current one's. */
+export type EmailChangeStep = 'newCode' | 'currentCode' | 'done';
+
+const sameAddress = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 type AuthState = {
   status: AuthStatus;
   submitting: boolean;
@@ -19,6 +24,9 @@ type AuthState = {
   resetVerified: boolean;
   /** E-mail of the signed-in account; null until loaded. */
   accountEmail: string | null;
+  /** New e-mail waiting for its confirmation codes. */
+  pendingEmail: string | null;
+  emailChangeStep: EmailChangeStep;
   restore: () => Promise<void>;
   /** Resolves to false when the learner could not sign in. */
   signIn: (credentials: Credentials) => Promise<boolean>;
@@ -41,6 +49,10 @@ type AuthState = {
   changePassword: (password: string) => Promise<boolean>;
   /** Signed in: leaving the password change keeps the session, unlike cancelPasswordReset. */
   cancelPasswordChange: () => void;
+  requestEmailChange: (email: string) => Promise<boolean>;
+  resendEmailChange: () => Promise<boolean>;
+  /** Checks the code of the current step; emailChangeStep says what comes next. */
+  verifyEmailChangeCode: (code: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   clearError: () => void;
 };
@@ -72,6 +84,8 @@ export const useAuthStore = create<AuthState>()((set, get) => {
     resetEmail: null,
     resetVerified: false,
     accountEmail: null,
+    pendingEmail: null,
+    emailChangeStep: 'newCode',
 
     restore: async () => {
       try {
@@ -82,6 +96,7 @@ export const useAuthStore = create<AuthState>()((set, get) => {
               status: 'signedOut',
               resetVerified: false,
               accountEmail: null,
+              pendingEmail: null,
             }),
           );
           watchingSession = true;
@@ -167,10 +182,38 @@ export const useAuthStore = create<AuthState>()((set, get) => {
 
     cancelPasswordChange: () => set({ resetEmail: null, resetVerified: false }),
 
+    requestEmailChange: (email) =>
+      attempt(async () => {
+        const current = get().accountEmail ?? (await authApi.getAccountEmail());
+        if (current && sameAddress(current, email)) throw new AuthFailure('sameEmail');
+        await authApi.requestEmailChange(email);
+        set({ accountEmail: current, pendingEmail: email, emailChangeStep: 'newCode' });
+      }),
+
+    resendEmailChange: () =>
+      attempt(async () => {
+        const email = get().pendingEmail;
+        if (!email) throw new AuthFailure('unknown');
+        await authApi.resendEmailChange(email);
+      }),
+
+    verifyEmailChangeCode: (code) =>
+      attempt(async () => {
+        const { pendingEmail, accountEmail, emailChangeStep } = get();
+        const email = emailChangeStep === 'newCode' ? pendingEmail : accountEmail;
+        if (!pendingEmail || !email) throw new AuthFailure('unknown');
+        const outcome = await authApi.verifyEmailChange(email, code);
+        if (outcome === 'waitingOtherCode') {
+          set({ emailChangeStep: 'currentCode' });
+          return;
+        }
+        set({ accountEmail: pendingEmail, pendingEmail: null, emailChangeStep: 'done' });
+      }),
+
     signOut: async () => {
       // Supabase forgets the session on the device even when the network call fails.
       await endSession().catch(() => undefined);
-      set({ status: 'signedOut', error: null, accountEmail: null });
+      set({ status: 'signedOut', error: null, accountEmail: null, pendingEmail: null });
     },
 
     clearError: () => set({ error: null }),

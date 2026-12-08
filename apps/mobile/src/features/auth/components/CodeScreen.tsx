@@ -11,6 +11,8 @@ type CodeScreenProps = {
   title: string;
   /** Where the code was sent; null if the screen was opened without asking for one. */
   email: string | null;
+  /** Replaces the text that says where the code went. */
+  description?: string;
   action: string;
   busyAction: string;
   /** Resolves to true when the code was accepted. */
@@ -21,10 +23,11 @@ type CodeScreenProps = {
 
 const onlyDigits = (value: string) => value.replace(/\D/g, '').slice(0, codeLength);
 
-// The 6-digit code Supabase sends by e-mail to reset the password.
+// The 6-digit code Supabase sends by e-mail to reset the password or to change the e-mail.
 export function CodeScreen({
   title,
   email,
+  description,
   action,
   busyAction,
   onConfirm,
@@ -57,9 +60,10 @@ export function CodeScreen({
     <AuthScreen
       title={title}
       description={
-        email
+        description ??
+        (email
           ? `Enviamos um código de ${codeLength} números para ${email}. Ele vale por pouco tempo.`
-          : `Digite o código de ${codeLength} números que enviamos para o seu e-mail.`
+          : `Digite o código de ${codeLength} números que enviamos para o seu e-mail.`)
       }
       action={action}
       busyAction={busyAction}
@@ -83,11 +87,7 @@ export function CodeScreen({
         <AppText variant="caption" align="center">
           Não chegou? Veja também a caixa de spam.
         </AppText>
-        <Button
-          label="Enviar outro código"
-          variant="ghost"
-          onPress={() => void resend()}
-        />
+        <Button label="Enviar outro código" variant="ghost" onPress={() => void resend()} />
         {resent && (
           <View accessibilityLiveRegion="polite">
             <AppText variant="caption" color="success" align="center">

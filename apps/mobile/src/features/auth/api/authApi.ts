@@ -11,6 +11,8 @@ export type AuthFailureReason =
   | 'invalidCredentials'
   | 'confirmationRequired'
   | 'emailInUse'
+  | 'emailTaken'
+  | 'sameEmail'
   | 'invalidCode'
   | 'weakPassword'
   | 'samePassword'
@@ -118,5 +120,40 @@ export function getAccountEmail(): Promise<string | null> {
     const { data, error } = await auth().getSession();
     if (error) throw error;
     return data.session?.user.email ?? null;
+  });
+}
+
+// Supabase sends a code to the new address and, with "Secure email change" on, another one to
+// the current address. The e-mail only changes once every code it sent was confirmed.
+export function requestEmailChange(email: string): Promise<void> {
+  return run(async () => {
+    try {
+      const { error } = await auth().updateUser({ email });
+      if (error) throw error;
+    } catch (error) {
+      // Here the address belongs to someone else: there is no account to sign in to.
+      const failure = toFailure(error);
+      throw failure.reason === 'emailInUse' ? new AuthFailure('emailTaken') : failure;
+    }
+  });
+}
+
+export function resendEmailChange(newEmail: string): Promise<void> {
+  return run(async () => {
+    const { error } = await auth().resend({ type: 'email_change', email: newEmail });
+    if (error) throw error;
+  });
+}
+
+/** `waitingOtherCode`: the code was right, and the code sent to the other address is missing. */
+export type EmailChangeOutcome = 'changed' | 'waitingOtherCode';
+
+/** `email` is the address that received this code. */
+export function verifyEmailChange(email: string, code: string): Promise<EmailChangeOutcome> {
+  return run(async () => {
+    const { data, error } = await auth().verifyOtp({ email, token: code, type: 'email_change' });
+    if (error) throw error;
+    // The first of two confirmations answers with neither a user nor a session.
+    return data.user || data.session ? 'changed' : 'waitingOtherCode';
   });
 }
