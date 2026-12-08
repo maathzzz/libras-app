@@ -120,7 +120,8 @@ O público inclui pessoas surdas:
 
 * Nenhuma interação depende de áudio. Todo feedback é visual, e o háptico (`expo-haptics`, `shared/lib/haptics.ts`) o reforça.
 * O som só complementa esse feedback: `shared/lib/sounds.ts` (`expo-audio`) toca `assets/audio/` ao começar a lição (montagem do `LessonPlayer`) e ao acertar ou errar um exercício (junto com o háptico). Os sons respeitam o modo silencioso e não pausam a música de outros apps. O plugin do `expo-audio` fica sem microfone e sem reprodução em segundo plano.
-* A seção "Acessibilidade" de Ajustes tem dois switches, ambos preferências do aparelho no MMKV: "Som nos exercícios" (`sound.enabled`, ligado por padrão) e "Vibração nos exercícios" (`haptics.enabled`, ligado por padrão; desligado, nenhum háptico do app toca).
+* A seção "Acessibilidade" de Ajustes tem três switches, todos preferências do aparelho no MMKV: "Som nos exercícios" (`sound.enabled`, ligado por padrão), "Vibração nos exercícios" (`haptics.enabled`, ligado por padrão; desligado, nenhum háptico do app toca) e "Modo canhoto" (`signs.mirrored`, desligado por padrão).
+* Modo canhoto: o `SignImage` espelha a imagem (`scaleX: -1`) em todo o app, lições, alfabeto e estudos. Só a imagem vira; o placeholder com o `alt` não. A preferência é lida pelo hook `useSignsMirrored` (`shared/lib/signMirror.ts`), então os sinais na tela mudam na hora.
 * Textos em português simples e direto.
 * Áreas de toque com no mínimo 44×44 pt.
 

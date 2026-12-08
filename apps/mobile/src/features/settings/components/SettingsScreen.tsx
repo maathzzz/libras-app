@@ -15,6 +15,7 @@ import {
   useReminderTime,
 } from '@/features/reminder';
 import { isHapticsEnabled, setHapticsEnabled } from '@/shared/lib/haptics';
+import { setSignsMirrored, useSignsMirrored } from '@/shared/lib/signMirror';
 import { isSoundEnabled, setSoundEnabled } from '@/shared/lib/sounds';
 import { colors, radius, spacing } from '@/shared/theme';
 import { AppText, Button, IconButton, ScreenTitle, Switch, TextLink } from '@/shared/ui';
@@ -51,6 +52,7 @@ export function SettingsScreen() {
 
   const [soundOn, setSoundOn] = useState(isSoundEnabled);
   const [hapticsOn, setHapticsOn] = useState(isHapticsEnabled);
+  const signsMirrored = useSignsMirrored();
 
   const onSoundChange = (on: boolean) => {
     setSoundEnabled(on);
@@ -156,6 +158,17 @@ export function SettingsScreen() {
                 value={hapticsOn}
                 onValueChange={onHapticsChange}
                 accessibilityLabel="Vibração nos exercícios"
+              />
+            }
+          />
+          <SettingsRow
+            title="Modo canhoto"
+            description="Mostra os sinais espelhados, feitos com a mão esquerda"
+            trailing={
+              <Switch
+                value={signsMirrored}
+                onValueChange={setSignsMirrored}
+                accessibilityLabel="Modo canhoto"
               />
             }
           />

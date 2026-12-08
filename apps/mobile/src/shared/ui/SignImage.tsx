@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useSignsMirrored } from '@/shared/lib/signMirror';
 import { colors, radius, spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
@@ -33,6 +34,7 @@ export function SignImage({ image, size, compact = false }: SignImageProps) {
 
 function SignImageFrame({ image, size, compact }: SignImageProps) {
   const [state, setState] = useState<LoadState>('loading');
+  const mirrored = useSignsMirrored();
 
   return (
     <View
@@ -55,7 +57,8 @@ function SignImageFrame({ image, size, compact }: SignImageProps) {
           source={'source' in image ? image.source : { uri: image.url }}
           cachePolicy="memory-disk"
           contentFit="contain"
-          style={StyleSheet.absoluteFill}
+          // Only the picture flips: the alt text of the placeholder stays readable.
+          style={[StyleSheet.absoluteFill, mirrored && styles.mirrored]}
           onLoad={() => setState('loaded')}
           onError={() => setState('failed')}
         />
@@ -72,6 +75,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     // Also shows through a picture with a transparent background.
     backgroundColor: colors.plate,
+  },
+  mirrored: {
+    transform: [{ scaleX: -1 }],
   },
   placeholder: {
     padding: spacing.sm,
