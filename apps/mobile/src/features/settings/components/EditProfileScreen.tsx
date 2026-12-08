@@ -11,7 +11,8 @@ import { PillButton } from './PillButton';
 import { SettingsGroup } from './SettingsGroup';
 import { SettingsRow } from './SettingsRow';
 
-// Opened by "Editar" on the settings profile card. The name lives in the BFF.
+// Opened by "Editar" on the settings profile card. The name lives in the BFF; the password
+// lives in Supabase Auth and changes with a code sent by e-mail.
 export function EditProfileScreen() {
   const profile = useProfile();
 
@@ -42,6 +43,18 @@ export function EditProfileScreen() {
                 tone="neutral"
                 accessibilityLabel="Alterar nome"
                 onPress={() => router.push('/edit-name')}
+              />
+            }
+          />
+          <SettingsRow
+            title="Senha"
+            description="Enviamos um código para o seu e-mail"
+            trailing={
+              <PillButton
+                label="Alterar"
+                tone="neutral"
+                accessibilityLabel="Alterar senha"
+                onPress={() => router.push('/change-password')}
               />
             }
           />

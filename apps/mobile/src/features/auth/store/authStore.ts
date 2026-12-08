@@ -17,6 +17,8 @@ type AuthState = {
   resetEmail: string | null;
   /** The reset code was accepted: the session it opened only serves to set the new password. */
   resetVerified: boolean;
+  /** E-mail of the signed-in account; null until loaded. */
+  accountEmail: string | null;
   restore: () => Promise<void>;
   /** Resolves to false when the learner could not sign in. */
   signIn: (credentials: Credentials) => Promise<boolean>;
@@ -32,6 +34,13 @@ type AuthState = {
   setNewPassword: (password: string) => Promise<boolean>;
   /** Ends the session a reset code opened when the learner leaves without a new password. */
   cancelPasswordReset: () => Promise<void>;
+  loadAccountEmail: () => Promise<void>;
+  /** Signed in: sends the reset code to the account's e-mail, as "Esqueci minha senha" does. */
+  startPasswordChange: () => Promise<boolean>;
+  /** Signed in: saves the new password after the code was accepted. */
+  changePassword: (password: string) => Promise<boolean>;
+  /** Signed in: leaving the password change keeps the session, unlike cancelPasswordReset. */
+  cancelPasswordChange: () => void;
   signOut: () => Promise<void>;
   clearError: () => void;
 };
@@ -62,12 +71,19 @@ export const useAuthStore = create<AuthState>()((set, get) => {
     error: null,
     resetEmail: null,
     resetVerified: false,
+    accountEmail: null,
 
     restore: async () => {
       try {
         // A session can also end outside the store, e.g. when the API client cannot renew it.
         if (!watchingSession) {
-          onSessionEnded(() => set({ status: 'signedOut', resetVerified: false }));
+          onSessionEnded(() =>
+            set({
+              status: 'signedOut',
+              resetVerified: false,
+              accountEmail: null,
+            }),
+          );
           watchingSession = true;
         }
         set({ status: (await hasSavedSession()) ? 'signedIn' : 'signedOut' });
@@ -126,10 +142,35 @@ export const useAuthStore = create<AuthState>()((set, get) => {
       await endSession().catch(() => undefined);
     },
 
+    loadAccountEmail: async () => {
+      try {
+        set({ accountEmail: await authApi.getAccountEmail() });
+      } catch {
+        // The screen keeps the last e-mail it showed, or none.
+      }
+    },
+
+    startPasswordChange: () =>
+      attempt(async () => {
+        const email = get().accountEmail ?? (await authApi.getAccountEmail());
+        if (!email) throw new AuthFailure('unknown');
+        await authApi.requestPasswordReset(email);
+        set({ resetEmail: email, resetVerified: false });
+      }),
+
+    // The code opened a new session for the same account, so the learner stays signed in.
+    changePassword: (password) =>
+      attempt(async () => {
+        await authApi.updatePassword(password);
+        set({ resetEmail: null, resetVerified: false });
+      }),
+
+    cancelPasswordChange: () => set({ resetEmail: null, resetVerified: false }),
+
     signOut: async () => {
       // Supabase forgets the session on the device even when the network call fails.
       await endSession().catch(() => undefined);
-      set({ status: 'signedOut', error: null });
+      set({ status: 'signedOut', error: null, accountEmail: null });
     },
 
     clearError: () => set({ error: null }),

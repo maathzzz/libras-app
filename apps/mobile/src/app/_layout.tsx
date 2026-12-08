@@ -66,6 +66,9 @@ export default function RootLayout() {
             <Stack.Screen name="reminder-time" />
             <Stack.Screen name="edit-profile" />
             <Stack.Screen name="edit-name" />
+            <Stack.Screen name="change-password" />
+            <Stack.Screen name="change-password-code" />
+            <Stack.Screen name="change-password-new" />
             {/* On the root stack so the sheet covers the tab bar and reaches the screen edge. */}
             <Stack.Screen
               name="hand-sign/[signId]"

@@ -11,6 +11,7 @@ jest.mock('../api/authApi', () => ({
   requestPasswordReset: jest.fn(),
   verifyResetCode: jest.fn(),
   updatePassword: jest.fn(),
+  getAccountEmail: jest.fn(),
 }));
 jest.mock('@/shared/api/session', () => ({
   hasSavedSession: jest.fn(),
@@ -40,6 +41,7 @@ beforeEach(() => {
   api.requestPasswordReset.mockResolvedValue();
   api.verifyResetCode.mockResolvedValue();
   api.updatePassword.mockResolvedValue();
+  api.getAccountEmail.mockResolvedValue('ana@exemplo.com');
   endSessionMock.mockResolvedValue();
 });
 
@@ -115,7 +117,6 @@ describe('signIn', () => {
 
     expect(useAuthStore.getState().error).toMatch(/Sem conexão/);
   });
-
 });
 
 describe('signUp', () => {
@@ -144,9 +145,7 @@ describe('signUp', () => {
   });
 
   it('still signs in when the choices cannot be saved', async () => {
-    await useAuthStore
-      .getState()
-      .signUp(credentials, () => Promise.reject(new Error('offline')));
+    await useAuthStore.getState().signUp(credentials, () => Promise.reject(new Error('offline')));
 
     expect(useAuthStore.getState()).toMatchObject({ status: 'signedIn', submitting: false });
   });
@@ -230,5 +229,38 @@ describe('signOut', () => {
     await useAuthStore.getState().signOut();
 
     expect(useAuthStore.getState().status).toBe('signedOut');
+  });
+});
+
+describe('password change while signed in', () => {
+  beforeEach(() => {
+    useAuthStore.setState({ status: 'signedIn' });
+  });
+
+  it("sends the code to the account's e-mail and saves the new password", async () => {
+    const store = useAuthStore.getState();
+
+    expect(await store.startPasswordChange()).toBe(true);
+    expect(api.requestPasswordReset).toHaveBeenCalledWith('ana@exemplo.com');
+    expect(await useAuthStore.getState().verifyResetCode('123456')).toBe(true);
+    expect(api.verifyResetCode).toHaveBeenCalledWith('ana@exemplo.com', '123456');
+    expect(await useAuthStore.getState().changePassword('nova-senha')).toBe(true);
+
+    expect(api.updatePassword).toHaveBeenCalledWith('nova-senha');
+    expect(useAuthStore.getState()).toMatchObject({
+      status: 'signedIn',
+      resetEmail: null,
+      resetVerified: false,
+    });
+  });
+
+  it('keeps the session when the learner leaves halfway', async () => {
+    await useAuthStore.getState().startPasswordChange();
+    await useAuthStore.getState().verifyResetCode('123456');
+
+    useAuthStore.getState().cancelPasswordChange();
+
+    expect(endSessionMock).not.toHaveBeenCalled();
+    expect(useAuthStore.getState()).toMatchObject({ status: 'signedIn', resetVerified: false });
   });
 });

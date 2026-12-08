@@ -111,3 +111,12 @@ export function updatePassword(password: string): Promise<void> {
     if (error) throw error;
   });
 }
+
+/** The e-mail of the signed-in account, read from the session on the device. */
+export function getAccountEmail(): Promise<string | null> {
+  return run(async () => {
+    const { data, error } = await auth().getSession();
+    if (error) throw error;
+    return data.session?.user.email ?? null;
+  });
+}

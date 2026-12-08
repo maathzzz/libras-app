@@ -4,7 +4,7 @@ E-mails enviados pelo Supabase Auth, com as cores de `apps/mobile/src/shared/the
 
 | Arquivo                              | Template no painel          | Assunto                              | Quando é enviado                                                                                            |
 | ------------------------------------ | --------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `recovery.html`                      | Reset password              | Seu código para criar uma nova senha | "Esqueci minha senha" e "Enviar outro código", no app                                                       |
+| `recovery.html`                      | Reset password              | Seu código para criar uma nova senha | "Esqueci minha senha" e "Enviar outro código", no app; também "Alterar senha", em Editar perfil             |
 | `password_changed_notification.html` | Password changed (Security) | Sua senha do LibrasJá foi alterada   | Nova senha salva no app ou em "Minha senha" no CMS. Só com a notificação ativada no painel (vem desativada) |
 
 - O app espera um código de 6 dígitos (`codeLength` em `features/auth/forms.ts`). O `recovery.html` usa `{{ .Token }}`, nunca `{{ .ConfirmationURL }}`: o app não tem tela para o link.
