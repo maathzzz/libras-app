@@ -301,8 +301,8 @@ export const sizes = {
   switchThumb: 21,
   // Icon or number box at the left of an option in a list.
   optionLeading: 40,
-  // Hand shown on the welcome screen.
-  welcomeHero: 224,
+  // App logo on the welcome screen; its background is the app's, so it has no frame.
+  welcomeLogo: 176,
 } as const;
 
 export const opacity = {

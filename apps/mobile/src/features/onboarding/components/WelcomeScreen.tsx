@@ -1,18 +1,31 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, radius, sizes, spacing } from '@/shared/theme';
-import { AppText, Button, Icon, Pill } from '@/shared/ui';
+import { colors, sizes, spacing } from '@/shared/theme';
+import { AppText, Button, Pill } from '@/shared/ui';
 
-// The design paints the illustration area with an accent → teal gradient; it stays
-// solid until gradients are decided (docs/design/tokens.md).
+import appLogo from '../../../../assets/images/icon.png';
+
 export function WelcomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.body}>
-        <View style={styles.hero}>
-          <Icon name="hand" size="xl" color="text" />
+        <View style={styles.brand}>
+          {/* The name right below says what the logo is, so screen readers skip the picture. */}
+          <Image
+            source={appLogo}
+            cachePolicy="memory-disk"
+            accessible={false}
+            style={styles.logo}
+          />
+          <AppText variant="display">
+            Libras
+            <AppText variant="display" color="accentText">
+              Já
+            </AppText>
+          </AppText>
         </View>
         <View style={styles.text}>
           <AppText variant="hero" accessibilityRole="header">
@@ -24,18 +37,15 @@ export function WelcomeScreen() {
           </AppText>
         </View>
         <View style={styles.tags}>
-          <Pill label="5 min por dia" />
-          <Pill label="Para ouvintes" />
-          <Pill label="Sinais do INES" />
+          <Pill label="Sequência diária" />
+          <Pill label="Conquistas" />
+          <Pill label="Modo canhoto" />
+          <Pill label="Zoom nos sinais" />
         </View>
       </View>
       <View style={styles.actions}>
-        <Button label="Começar agora" onPress={() => router.push('/sign-up')} />
-        <Button
-          label="Já tenho conta"
-          variant="secondary"
-          onPress={() => router.push('/sign-in')}
-        />
+        <Button label="Entrar" onPress={() => router.push('/sign-in')} />
+        <Button label="Não tenho conta" variant="neutral" onPress={() => router.push('/sign-up')} />
       </View>
     </SafeAreaView>
   );
@@ -52,12 +62,12 @@ const styles = StyleSheet.create({
     gap: spacing['3xl'],
     paddingHorizontal: spacing['4xl'],
   },
-  hero: {
-    height: sizes.welcomeHero,
+  brand: {
     alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius['4xl'],
-    backgroundColor: colors.accentSoft,
+  },
+  logo: {
+    width: sizes.welcomeLogo,
+    height: sizes.welcomeLogo,
   },
   text: {
     gap: spacing.md,

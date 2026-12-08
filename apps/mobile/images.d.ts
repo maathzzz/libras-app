@@ -4,6 +4,11 @@ declare module '*.webp' {
   export default source;
 }
 
+declare module '*.png' {
+  const source: number;
+  export default source;
+}
+
 // Same for bundled audio: expo-audio accepts the asset id as a player source.
 declare module '*.mp3' {
   const source: number;
