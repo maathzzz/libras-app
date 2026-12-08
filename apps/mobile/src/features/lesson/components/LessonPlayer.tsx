@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { haptics } from '@/shared/lib/haptics';
+import { sounds } from '@/shared/lib/sounds';
 import { colors, spacing } from '@/shared/theme';
 import { Button, Header } from '@/shared/ui';
 
@@ -24,6 +26,11 @@ export function LessonPlayer() {
   const advance = useLessonStore((state) => state.advance);
   const submit = useLessonStore((state) => state.submit);
 
+  // Mounted once per session, when the prepared lesson starts playing.
+  useEffect(() => {
+    void sounds.lessonStart();
+  }, []);
+
   const exercise = lesson?.exercises[currentIndex];
   if (!lesson || !exercise) return null;
 
@@ -32,8 +39,14 @@ export function LessonPlayer() {
 
   const onCheck = () => {
     const result = check();
-    if (result === 'correct') void haptics.correct();
-    if (result === 'wrong') void haptics.wrong();
+    if (result === 'correct') {
+      void haptics.correct();
+      void sounds.correct();
+    }
+    if (result === 'wrong') {
+      void haptics.wrong();
+      void sounds.wrong();
+    }
   };
 
   const onContinue = () => {

@@ -14,6 +14,7 @@ import {
   useReminderOn,
   useReminderTime,
 } from '@/features/reminder';
+import { isSoundEnabled, setSoundEnabled } from '@/shared/lib/sounds';
 import { colors, radius, spacing } from '@/shared/theme';
 import { AppText, Button, IconButton, ScreenTitle, Switch, TextLink } from '@/shared/ui';
 
@@ -47,8 +48,12 @@ export function SettingsScreen() {
   const reminderBusy = useReminderBusy();
   const reminderTime = useReminderTime();
 
-  // The design keeps this on screen, but the MVP has no sound to apply it to.
-  const [soundOn, setSoundOn] = useState(true);
+  const [soundOn, setSoundOn] = useState(isSoundEnabled);
+
+  const onSoundChange = (on: boolean) => {
+    setSoundEnabled(on);
+    setSoundOn(on);
+  };
 
   useEffect(() => {
     void loadProfile();
@@ -128,11 +133,11 @@ export function SettingsScreen() {
         <SettingsGroup title="Lições">
           <SettingsRow
             title="Som nos exercícios"
-            description="Retorno sonoro de acerto e erro"
+            description="Sons ao começar a lição, acertar e errar"
             trailing={
               <Switch
                 value={soundOn}
-                onValueChange={setSoundOn}
+                onValueChange={onSoundChange}
                 accessibilityLabel="Som nos exercícios"
               />
             }

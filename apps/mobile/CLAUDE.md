@@ -31,7 +31,7 @@ src/
     api/client.ts        # Cliente HTTP tipado com contracts
     ui/                  # Design system
     theme/               # Tokens do Claude Design
-    lib/                 # storage, haptics, fila offline
+    lib/                 # storage, haptics, sons, fila offline
 ```
 
 ## Regras de arquitetura
@@ -119,6 +119,7 @@ Na home, os módulos ficam numa estrada vertical (`ModuleRoad` → `ModuleStatio
 O público inclui pessoas surdas:
 
 * Nenhuma interação depende de áudio. Todo feedback é visual e háptico (`expo-haptics`).
+* O som só complementa esse feedback: `shared/lib/sounds.ts` (`expo-audio`) toca `assets/audio/` ao começar a lição (montagem do `LessonPlayer`) e ao acertar ou errar um exercício (junto com o háptico). A preferência fica no MMKV do aparelho (`sound.enabled`, ligado por padrão) e é alterada em Ajustes ("Som nos exercícios"). Os sons respeitam o modo silencioso e não pausam a música de outros apps. O plugin do `expo-audio` fica sem microfone e sem reprodução em segundo plano.
 * Textos em português simples e direto.
 * Áreas de toque com no mínimo 44×44 pt.
 
